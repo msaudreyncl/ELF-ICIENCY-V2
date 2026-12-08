@@ -1,0 +1,630 @@
+@font-face {
+    font-family: LPArcade;
+    src: url('assets/fonts/PressStart2P-Regular.woff2') format('woff2');
+    font-display: swap
+}
+
+/* Legacy landing selectors in enhancements.css must not control the new CTA. */
+#home #registerBtn { font: clamp(13px,min(2.1vw,3.4vh),30px)/1 var(--lp-arcade) !important; }
+#home #leaderboardBtn { font: clamp(10px,min(1.2vw,2vh),20px)/1 var(--lp-arcade) !important; }
+#home #registerBtn::after,
+#home #leaderboardBtn::after { content: none !important; }
+#home #registerBtn > span,
+#home #leaderboardBtn > span { display: flex !important; }
+
+@font-face {
+    font-family: LPLcd;
+    src: url('assets/fonts/VT323-Regular.woff2') format('woff2');
+    font-display: swap
+}
+
+.app-shell {
+    --lp-bg: #0b0d24;
+    --lp-purple: #21123d;
+    --lp-monitor: #06151d;
+    --lp-cyan: #32e6ff;
+    --lp-gold: #ffd65a;
+    --lp-red: #ff3d57;
+    --lp-green: #39ef8c;
+    --lp-cream: #fff0c2;
+    --lp-arcade: 'Press Start 2P', LPArcade, monospace;
+    --lp-lcd: VT323, LPLcd, monospace
+}
+
+body:has(:is(#home,#register,#ready,#countdown,#active,#attempt-results,#final-results,#details,#leaderboard,#facilitator).active-screen) {
+    background: var(--lp-bg);
+    overflow: hidden
+}
+
+.app-shell:has(:is(#home,#register,#ready,#countdown,#active,#attempt-results,#final-results,#details,#leaderboard,#facilitator).active-screen) {
+    height: 100dvh;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    background: var(--lp-bg)
+}
+
+#home.screen.active-screen {
+    all: unset;
+    display: block;
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    color: var(--lp-cream);
+    background: linear-gradient(rgba(143, 140, 255, .06) 1px, transparent 1px) 0 0/40px 40px, linear-gradient(90deg, rgba(143, 140, 255, .06) 1px, transparent 1px) 0 0/40px 40px, linear-gradient(180deg, #0b0d24, #150f33 55%, #21123d)
+}
+
+#home.screen.active-screen:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px)
+}
+
+#home.screen.active-screen:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 0, 0, .55))
+}
+
+.app-shell:has(:is(#home,#register,#ready,#countdown,#active,#attempt-results,#final-results,#details,#leaderboard,#facilitator).active-screen) .topbar {
+    all: unset;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 20;
+    display: flex;
+    align-items: flex-start;
+    padding: clamp(10px, 1.8vh, 20px) clamp(14px, 2.2vw, 40px);
+    pointer-events: none
+}
+
+.app-shell:has(:is(#home,#register,#ready,#countdown,#active,#attempt-results,#final-results,#details,#leaderboard,#facilitator).active-screen) .topbar::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: var(--lp-red);
+    box-shadow: 0 0 8px var(--lp-red)
+}
+
+.app-shell:has(:is(#home,#register,#ready,#countdown,#active,#attempt-results,#final-results,#details,#leaderboard,#facilitator).active-screen) .brand {
+    display: none
+}
+
+.app-shell:has(:is(#home,#register,#ready,#countdown,#active,#attempt-results,#final-results,#details,#leaderboard,#facilitator).active-screen) .topbar-actions {
+    all: unset;
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+    gap: clamp(8px, .8vw, 14px);
+    pointer-events: none
+}
+
+.app-shell:has(:is(#home,#register,#ready,#countdown,#active,#attempt-results,#final-results,#details,#leaderboard,#facilitator).active-screen) .status-pill {
+    all: unset;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: .9em;
+    margin-right: auto;
+    padding: clamp(9px, 1.6vh, 16px) clamp(14px, 1.6vw, 26px);
+    color: var(--lp-green);
+    font: clamp(9px, .95vw, 15px)/1 var(--lp-arcade);
+    letter-spacing: .04em;
+    pointer-events: auto;
+    border: 2px solid var(--lp-red);
+    clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
+    filter: drop-shadow(0 0 6px rgba(255, 61, 87, .6))
+}
+
+.app-shell:has(:is(#home,#register,#ready,#countdown,#active,#attempt-results,#final-results,#details,#leaderboard,#facilitator).active-screen) .status-dot {
+    display: block;
+    width: .8em;
+    height: .8em;
+    background: var(--lp-green);
+    box-shadow: 0 0 8px var(--lp-green);
+    animation: lpBlink 1.6s ease-in-out infinite
+}
+
+.app-shell:has(:is(#home,#register,#ready,#countdown,#active,#attempt-results,#final-results,#details,#leaderboard,#facilitator).active-screen) .icon-button {
+    all: unset;
+    position: relative;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    pointer-events: auto;
+    width: clamp(40px, 6.2vh, 62px);
+    aspect-ratio: 1;
+    border: 2px solid #ffb34f;
+    clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+    background: #150f33;
+    filter: drop-shadow(0 0 6px rgba(255, 159, 67, .55))
+}
+
+.app-shell:has(:is(#home,#register,#ready,#countdown,#active,#attempt-results,#final-results,#details,#leaderboard,#facilitator).active-screen) .icon-button:hover {
+    transform: translateY(-1px);
+    filter: drop-shadow(0 0 10px rgba(255, 214, 90, .9))
+}
+
+.app-shell:has(:is(#home,#register,#ready,#countdown,#active,#attempt-results,#final-results,#details,#leaderboard,#facilitator).active-screen) .icon-button:focus-visible {
+    outline: 2px dashed var(--lp-cream);
+    outline-offset: 3px
+}
+
+.app-shell .icon-button img.lp-ico {
+    display: block;
+    width: 56%;
+    height: 56%;
+    object-fit: contain;
+    image-rendering: pixelated
+}
+
+.lp-ico[style*="hidden"] {
+    visibility: hidden !important
+}
+
+.app-shell .icon-button img.lp-ico.ico-off {
+    display: none
+}
+
+.app-shell .icon-button.is-off img.lp-ico.ico-on {
+    display: none
+}
+
+.app-shell .icon-button.is-off img.lp-ico.ico-off {
+    display: block
+}
+
+#home .lp-stage {
+    position: relative;
+    z-index: 3;
+    box-sizing: border-box;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(6px, 1.4vh, 16px);
+    padding: clamp(40px, 5.2vh, 70px) 3vw 0
+}
+
+#home .lp-sparkles {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none
+}
+
+.lp-sparkles i {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--s, 10px);
+    height: var(--s, 10px);
+    background: var(--c, #fff);
+    clip-path: polygon(35% 0, 65% 0, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0 65%, 0 35%, 35% 35%);
+    animation: lpTwinkle 3.4s ease-in-out infinite var(--d, 0s)
+}
+
+#home .lp-lights {
+    height: clamp(24px, 4.6vh, 52px);
+    width: auto;
+    image-rendering: pixelated;
+    animation: lpGlow 2.6s ease-in-out infinite
+}
+
+#home .lp-hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(1200px, 94vw)
+}
+
+#home .lp-logo {
+    margin: 0;
+    height: clamp(90px, 19vh, 230px);
+    max-width: 60vw
+}
+
+.lp-logo img {
+    display: block;
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 0 14px rgba(255, 214, 90, .28))
+}
+
+#home .lp-wave {
+    flex: none;
+    width: clamp(90px, 20vw, 340px);
+    margin-top: clamp(20px, 5vh, 64px);
+    image-rendering: pixelated;
+    animation: lpShimmer 3s ease-in-out infinite
+}
+
+.lp-wave--r {
+    transform: scaleX(-1);
+    animation-delay: -1.5s
+}
+
+#home .lp-subtitle {
+    margin: 0;
+    padding: clamp(7px, 1.3vh, 14px) clamp(18px, 2.6vw, 48px);
+    color: var(--lp-cyan);
+    font: clamp(9px, min(1.45vw, 2.1vh), 22px)/1 var(--lp-arcade);
+    letter-spacing: .06em;
+    text-align: center;
+    white-space: nowrap;
+    border: 2px solid var(--lp-cyan);
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+    background: #0b1230;
+    filter: drop-shadow(0 0 8px var(--lp-cyan))
+}
+
+#home .lp-main {
+    display: flex;
+    align-items: stretch;
+    gap: 2.5vw;
+    width: min(1280px, 88vw);
+    height: clamp(190px, 32vh, 360px)
+}
+
+#home .lp-scope {
+    position: relative;
+    isolation: isolate;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: clamp(10px, 1.8vh, 16px);
+    border: 0;
+    background: transparent;
+    filter: drop-shadow(0 0 22px var(--lp-red))
+}
+
+#home .lp-scope::before,
+#home .lp-scope::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px)
+}
+
+#home .lp-scope::before { background: var(--lp-red) }
+#home .lp-scope::after { inset: 4px; background: #21123d }
+
+#home .lp-scope__screen {
+    height: 100%;
+    box-sizing: border-box;
+    border: 2px solid #2a2f6b;
+    overflow: hidden;
+    background: linear-gradient(rgba(29, 90, 99, .28) 1px, transparent 1px) 0 0/24px 24px, linear-gradient(90deg, rgba(29, 90, 99, .28) 1px, transparent 1px) 0 0/24px 24px, var(--lp-monitor);
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, .65)
+}
+
+#home .lp-scope svg {
+    display: block;
+    width: 100%;
+    height: 100%
+}
+
+#home .lp-scope text {
+    font-family: var(--lp-arcade);
+    font-size: 15px
+}
+
+#home .lp-stats {
+    flex: 0 0 31%;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 1.6vh, 16px)
+}
+
+#home .lp-badge {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 1.1vw, 20px);
+    padding: 0 clamp(10px, 1.5vw, 28px);
+    color: var(--lp-cream);
+    font: clamp(9px, min(1.05vw, 2vh), 20px)/1.5 var(--lp-arcade);
+    border: 2px solid var(--lp-cyan);
+    clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
+    background: #0b0d24;
+    filter: drop-shadow(0 0 8px var(--lp-cyan))
+}
+
+.lp-badge img {
+    height: clamp(26px, 5vh, 54px);
+    width: auto;
+    image-rendering: pixelated
+}
+
+.lp-badge b {
+    font-weight: 400;
+    color: var(--lp-gold)
+}
+
+.lp-time {
+    font: 2.3em/1 var(--lp-lcd);
+    letter-spacing: .04em
+}
+
+.lp-prize {
+    font-size: .88em;
+    line-height: 1.55
+}
+
+#home .lp-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(10px, 2vw, 40px);
+    margin-top: clamp(2px, 1.2vh, 14px)
+}
+
+.lp-chev {
+    width: clamp(12px, 1.3vw, 24px);
+    height: clamp(20px, 3.2vh, 40px);
+    background: var(--lp-gold);
+    clip-path: polygon(100% 0, 60% 0, 0 50%, 60% 100%, 100% 100%, 40% 50%);
+    animation: lpBlink 1.2s steps(1) infinite
+}
+
+.lp-chev--r {
+    transform: scaleX(-1);
+    animation-delay: -.6s
+}
+
+#home .lp-btn {
+    all: unset;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform .12s, filter .12s
+}
+
+.lp-btn:hover {
+    transform: translateY(-2px) scale(1.025)
+}
+
+.lp-btn:active {
+    transform: translateY(2px) scale(.99)
+}
+
+.lp-btn:focus-visible {
+    outline: 3px dashed var(--lp-cream);
+    outline-offset: 6px
+}
+
+#home .lp-btn--primary {
+    width: min(46vw, 760px);
+    height: clamp(48px, 8vh, 84px);
+    gap: clamp(8px, 1.2vw, 22px);
+    border: 3px solid var(--lp-red);
+    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+    background: #1b0f35;
+    color: var(--lp-gold);
+    font: clamp(13px, min(2.1vw, 3.4vh), 30px)/1 var(--lp-arcade);
+    text-shadow: 2px 2px 0 var(--lp-red)
+}
+
+#home .lp-btn--primary img {
+    height: clamp(18px, 3.6vh, 38px);
+    width: auto;
+    image-rendering: pixelated
+}
+
+.lp-dash {
+    width: clamp(12px, 1.6vw, 30px);
+    height: 4px;
+    background: var(--lp-gold);
+    box-shadow: 2px 2px 0 var(--lp-red)
+}
+
+#home .lp-btn--ghost {
+    min-width: 280px;
+    width: min(28vw, 480px);
+    height: clamp(44px, 6.4vh, 66px);
+    gap: clamp(8px, 1vw, 16px);
+    border: 2px solid var(--lp-cyan);
+    clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
+    background: #0b0d24;
+    color: var(--lp-cream);
+    font: clamp(10px, min(1.2vw, 2vh), 20px)/1 var(--lp-arcade)
+}
+
+#home .lp-btn--ghost img {
+    height: clamp(20px, 3.4vh, 36px);
+    width: auto;
+    image-rendering: pixelated
+}
+
+#home .lp-village {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 2;
+    width: 100%;
+    height: auto;
+    max-height: 26vh;
+    object-fit: cover;
+    object-position: center bottom;
+    image-rendering: pixelated;
+    pointer-events: none
+}
+
+.snow {
+    display: none
+}
+
+body:has(:is(#home,#register,#ready,#countdown,#active,#attempt-results,#final-results,#details,#leaderboard,#facilitator).active-screen) .snow {
+    display: block;
+    position: fixed;
+    inset: 0;
+    height: auto;
+    z-index: 4;
+    pointer-events: none;
+    opacity: .65;
+    background: radial-gradient(circle at 12px 12px, #fff 0 1.5px, transparent 2px) 0 0/170px 230px, radial-gradient(circle at 40px 70px, #cfd8ff 0 1px, transparent 1.6px) 0 0/260px 310px;
+    animation: lpSnow 22s linear infinite
+}
+
+@keyframes lpTwinkle {
+
+    0%,
+    100% {
+        opacity: .15;
+        transform: scale(.7)
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1)
+    }
+}
+
+@keyframes lpBlink {
+
+    0%,
+    100% {
+        opacity: 1
+    }
+
+    50% {
+        opacity: .25
+    }
+}
+
+@keyframes lpGlow {
+
+    0%,
+    100% {
+        filter: brightness(1)
+    }
+
+    50% {
+        filter: brightness(1.4) drop-shadow(0 0 6px rgba(255, 214, 90, .5))
+    }
+}
+
+@keyframes lpShimmer {
+
+    0%,
+    100% {
+        opacity: .7
+    }
+
+    50% {
+        opacity: 1
+    }
+}
+
+@keyframes lpSnow {
+    to {
+        background-position: 60px 230px, -90px 310px
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+    #home *,
+    #home *:before,
+    .snow {
+        animation: none !important
+    }
+}
+
+@media(max-width:900px), (max-height:600px) {
+    body:has(:is(#home,#register,#ready,#countdown,#active,#attempt-results,#final-results,#details,#leaderboard,#facilitator).active-screen) {
+        overflow: auto
+    }
+
+    .app-shell:has(:is(#home,#register,#ready,#countdown,#active,#attempt-results,#final-results,#details,#leaderboard,#facilitator).active-screen) {
+        height: auto;
+        overflow: visible
+    }
+
+    #home.screen.active-screen {
+        height: auto;
+        min-height: 100dvh
+    }
+
+    #home .lp-stage {
+        padding-bottom: clamp(130px, 24vh, 210px)
+    }
+
+    #home .lp-wave,
+    #home .lp-chev {
+        display: none
+    }
+
+    #home .lp-main {
+        flex-direction: column;
+        height: auto;
+        width: 92vw
+    }
+
+    #home .lp-scope {
+        flex: none;
+        height: clamp(200px, 40vw, 320px)
+    }
+
+    #home .lp-stats {
+        flex: none;
+        flex-direction: row
+    }
+
+    #home .lp-badge {
+        flex-direction: column;
+        text-align: center;
+        padding: 10px 6px;
+        gap: 6px
+    }
+
+    #home .lp-btn--primary {
+        width: min(88vw, 520px)
+    }
+
+    #home .lp-subtitle {
+        white-space: normal
+    }
+}
+
+/* Keep the top controls in one fixed coordinate system on home and register. */
+.app-shell:has(:is(#home,#register,#ready,#countdown,#active,#attempt-results,#final-results,#details,#leaderboard,#facilitator).active-screen) .topbar-actions {
+    box-sizing: border-box;
+    align-items: flex-start;
+    min-height: clamp(44px, 6.2vh, 62px)
+}
+
+.app-shell:has(:is(#home,#register,#ready,#countdown,#active,#attempt-results,#final-results,#details,#leaderboard,#facilitator).active-screen) .icon-button {
+    flex: 0 0 clamp(44px, 6.2vh, 62px);
+    width: clamp(44px, 6.2vh, 62px);
+    height: clamp(44px, 6.2vh, 62px);
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.app-shell:has(:is(#home,#register,#ready,#countdown,#active,#attempt-results,#final-results,#details,#leaderboard,#facilitator).active-screen) .status-pill {
+    min-height: clamp(44px, 6.2vh, 62px);
+    box-sizing: border-box;
+}
+
+.app-shell:has(:is(#home,#register,#ready,#countdown,#active,#attempt-results,#final-results,#details,#leaderboard,#facilitator).active-screen) .topbar-actions .icon-button {
+    margin: 0;
+}

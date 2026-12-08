@@ -1,0 +1,490 @@
+/* results.css â€” attempt results + final results. Link AFTER play.css.
+   Needs landing.css to include #attempt-results and #final-results in its :is(...) lists. */
+
+/* ---------- STAGE ---------- */
+#attempt-results.screen.active-screen,
+#final-results.screen.active-screen {
+    all: unset;
+    display: grid;
+    place-items: center;
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    padding: clamp(64px, 10vh, 100px) clamp(18px, 4vw, 64px) clamp(20px, 4vh, 48px);
+    color: var(--lp-cream);
+    image-rendering: pixelated;
+    background:
+        linear-gradient(rgba(143, 140, 255, .06) 1px, transparent 1px) 0 0 / 40px 40px,
+        linear-gradient(90deg, rgba(143, 140, 255, .06) 1px, transparent 1px) 0 0 / 40px 40px,
+        linear-gradient(180deg, #0b0d24, #150f33 55%, #21123d)
+}
+
+#attempt-results.screen.active-screen::before,
+#final-results.screen.active-screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px)
+}
+
+#attempt-results.screen.active-screen::after,
+#final-results.screen.active-screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 0, 0, .55))
+}
+
+/* ---------- TWO-COLUMN LAYOUT (hero | score panel), centred on each other ---------- */
+#attempt-results .results-layout,
+#final-results .final-layout {
+    position: relative;
+    z-index: 3;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(24px, 4.5vw, 80px);
+    align-items: center;
+    width: min(1180px, 100%);
+    max-width: none;
+    margin: 0 auto;
+    padding: 0
+}
+
+#attempt-results .result-hero,
+#final-results .result-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(12px, 2.2vh, 22px);
+    margin: 0;
+    text-align: left
+}
+
+#attempt-results .section-kicker,
+#final-results .section-kicker {
+    display: flex;
+    align-items: center;
+    gap: .9em;
+    margin: 0;
+    color: var(--lp-green);
+    font: clamp(8px, .85vw, 12px)/1.4 var(--lp-arcade);
+    letter-spacing: .06em
+}
+
+#attempt-results .section-kicker::before,
+#final-results .section-kicker::before {
+    content: "";
+    flex: none;
+    width: .9em;
+    height: .9em;
+    background: var(--lp-green);
+    box-shadow: 0 0 8px var(--lp-green);
+    animation: lpBlink 1.6s ease-in-out infinite
+}
+
+/* medal = the game's ring with a gold star */
+#attempt-results .result-medal,
+#final-results .result-medal {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: clamp(64px, 10vh, 96px);
+    aspect-ratio: 1;
+    margin: 0;
+    border: clamp(5px, .8vh, 8px) solid var(--lp-cream);
+    border-radius: 50%;
+    background: radial-gradient(circle, #0d3440 0, var(--lp-monitor) 75%);
+    color: var(--lp-gold);
+    font: clamp(26px, 4.4vh, 42px)/1 var(--lp-arcade);
+    text-shadow: 0 0 10px rgba(255, 214, 90, .8);
+    box-shadow: 0 0 0 4px #233043, 0 0 22px rgba(255, 240, 194, .5), inset 0 0 18px rgba(0, 0, 0, .8);
+    animation: lpFloat 2.6s ease-in-out infinite
+}
+
+#attempt-results h2,
+#final-results h2 {
+    margin: 0;
+    color: var(--lp-cream);
+    font: clamp(18px, min(2.7vw, 5vh), 36px)/1.5 var(--lp-arcade);
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+    text-shadow: 3px 3px 0 var(--lp-red), 5px 5px 0 rgba(255, 61, 87, .25)
+}
+
+#attempt-results h2 em,
+#final-results h2 em {
+    color: var(--lp-gold);
+    font-style: normal
+}
+
+#attempt-results .result-hero .muted {
+    margin: 0;
+    max-width: 480px;
+    color: #c9c6f0;
+    font: 500 clamp(14px, 1.3vw, 19px)/1.6 'Pixelify Sans', 'DM Sans', sans-serif
+}
+
+#final-results .result-hero .muted {
+    margin: 0;
+    color: var(--lp-cyan);
+    font: clamp(8px, .9vw, 13px)/1.5 var(--lp-arcade);
+    letter-spacing: .08em
+}
+
+/* ---------- SCORE PANELS ---------- */
+#attempt-results .result-card,
+#final-results .final-card {
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 2vh, 20px);
+    margin: 0;
+    padding: clamp(20px, 3.4vh, 40px) clamp(20px, 2.6vw, 40px);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--lp-cream);
+    filter: drop-shadow(0 0 16px rgba(50, 230, 255, .45));
+    --bc: var(--lp-cyan);
+    --fill: rgba(11, 13, 36, .94);
+    --cut: 18px;
+    --bw: 3px;
+    --cut-in: calc(var(--cut) - var(--bw) * .586)
+}
+
+#attempt-results .result-card::before,
+#attempt-results .result-card::after,
+#final-results .final-card::before,
+#final-results .final-card::after,
+#attempt-results #nextAttemptBtn::before,
+#attempt-results #nextAttemptBtn::after,
+#final-results #saveDetailsBtn::before,
+#final-results #saveDetailsBtn::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none
+}
+
+#attempt-results .result-card::before,
+#final-results .final-card::before,
+#attempt-results #nextAttemptBtn::before,
+#final-results #saveDetailsBtn::before {
+    inset: 0;
+    background: var(--bc);
+    clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut))
+}
+
+#attempt-results .result-card::after,
+#final-results .final-card::after,
+#attempt-results #nextAttemptBtn::after,
+#final-results #saveDetailsBtn::after {
+    inset: var(--bw);
+    background: var(--fill);
+    clip-path: polygon(var(--cut-in) 0, calc(100% - var(--cut-in)) 0, 100% var(--cut-in), 100% calc(100% - var(--cut-in)), calc(100% - var(--cut-in)) 100%, var(--cut-in) 100%, 0 calc(100% - var(--cut-in)), 0 var(--cut-in))
+}
+
+/* ----- attempt results: big time ----- */
+#attempt-results .result-time {
+    display: grid;
+    justify-items: center;
+    gap: clamp(8px, 1.4vh, 14px);
+    margin: 0;
+    padding: 0 0 clamp(12px, 2vh, 20px);
+    border-bottom: 2px dashed rgba(50, 230, 255, .3);
+    text-align: center
+}
+
+#attempt-results .result-time span,
+#final-results .official-best span {
+    display: block;
+    margin: 0;
+    color: var(--lp-cyan);
+    font: clamp(8px, .85vw, 12px)/1.4 var(--lp-arcade);
+    letter-spacing: .08em
+}
+
+#attempt-results .result-time strong,
+#final-results .official-best strong {
+    display: block;
+    margin: 0;
+    color: var(--lp-gold);
+    font: clamp(72px, min(10vw, 15vh), 150px)/.9 var(--lp-lcd);
+    letter-spacing: .02em;
+    text-shadow: 0 0 22px rgba(255, 214, 90, .55), 0 0 4px rgba(255, 214, 90, .9)
+}
+
+#attempt-results .result-time b,
+#final-results .official-best b {
+    display: inline-block;
+    margin: 0;
+    padding: 7px 12px;
+    border: 2px solid var(--lp-green);
+    background: var(--lp-monitor);
+    color: var(--lp-green);
+    box-shadow: 0 0 10px rgba(57, 239, 140, .4);
+    font: clamp(8px, .8vw, 11px)/1.2 var(--lp-arcade);
+    letter-spacing: .06em
+}
+
+/* ----- attempt results: three mini monitors ----- */
+#attempt-results .result-details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(8px, 1vw, 14px);
+    margin: 0;
+    padding: 0;
+    border: 0
+}
+
+#attempt-results .result-details > div {
+    display: grid;
+    gap: clamp(6px, 1vh, 10px);
+    justify-items: center;
+    padding: clamp(10px, 1.6vh, 16px) 6px;
+    border: 2px solid rgba(50, 230, 255, .55);
+    background: var(--lp-monitor);
+    box-shadow: inset 0 0 14px rgba(0, 0, 0, .7);
+    text-align: center
+}
+
+#attempt-results .result-details span {
+    color: var(--lp-cyan);
+    font: clamp(7px, .72vw, 10px)/1.4 var(--lp-arcade);
+    letter-spacing: .06em
+}
+
+#attempt-results .result-details strong {
+    color: var(--lp-cream);
+    font: clamp(26px, 4vh, 44px)/1 var(--lp-lcd);
+    letter-spacing: .02em
+}
+
+#attempt-results .result-details > div:nth-child(3) strong {
+    color: var(--lp-red)
+}
+
+#attempt-results .life-callout {
+    margin: 0;
+    padding: 0;
+    color: var(--lp-red);
+    font: clamp(8px, .85vw, 12px)/1.4 var(--lp-arcade);
+    letter-spacing: .08em;
+    text-align: center;
+    text-shadow: 0 0 10px rgba(255, 61, 87, .7)
+}
+
+/* ----- final results: attempt rows ----- */
+#final-results .attempt-summary {
+    display: grid;
+    gap: 0;
+    margin: 0
+}
+
+#final-results .attempt-summary-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: clamp(8px, 1.4vh, 14px) 2px;
+    border-bottom: 2px dashed rgba(50, 230, 255, .3)
+}
+
+#final-results .attempt-summary-row > div {
+    display: grid;
+    gap: 6px;
+    margin: 0
+}
+
+#final-results .attempt-summary-row > div:last-child {
+    justify-items: end;
+    text-align: right
+}
+
+#final-results .attempt-summary-row span {
+    display: block;
+    margin: 0;
+    color: var(--lp-cyan);
+    font: clamp(7px, .75vw, 10px)/1.4 var(--lp-arcade);
+    letter-spacing: .06em
+}
+
+#final-results .attempt-summary-row strong {
+    display: block;
+    margin: 0;
+    color: var(--lp-cream);
+    font: clamp(28px, 4.6vh, 50px)/1 var(--lp-lcd);
+    letter-spacing: .02em
+}
+
+#final-results .attempt-summary-row small {
+    display: block;
+    margin: 0;
+    color: #c9c6f0;
+    font: 500 clamp(12px, 1vw, 15px)/1.3 'Pixelify Sans', 'DM Sans', sans-serif;
+    letter-spacing: 0
+}
+
+#final-results .attempt-summary-row b {
+    display: block;
+    margin: 0;
+    color: var(--lp-gold);
+    font: clamp(7px, .75vw, 10px)/1.4 var(--lp-arcade);
+    letter-spacing: .06em
+}
+
+/* ----- final results: best time + rank ----- */
+#final-results .official-best {
+    display: grid;
+    justify-items: center;
+    gap: clamp(8px, 1.4vh, 14px);
+    margin: 0;
+    padding: clamp(6px, 1.2vh, 12px) 0 clamp(14px, 2.2vh, 22px);
+    border: 0;
+    border-bottom: 2px dashed rgba(50, 230, 255, .3);
+    text-align: center
+}
+
+#final-results .rank-preview {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    color: var(--lp-cyan);
+    font: clamp(8px, .85vw, 12px)/1 var(--lp-arcade);
+    letter-spacing: .08em;
+    text-align: center
+}
+
+#final-results .rank-preview strong {
+    margin: 0;
+    color: var(--lp-gold);
+    font: clamp(34px, 5.4vh, 56px)/1 var(--lp-lcd);
+    letter-spacing: .04em;
+    text-shadow: 0 0 14px rgba(255, 214, 90, .6)
+}
+
+#final-results .form-note {
+    margin: 0;
+    color: #c9c6f0;
+    font: 500 clamp(12px, 1vw, 15px)/1.5 'Pixelify Sans', 'DM Sans', sans-serif;
+    text-align: center
+}
+
+/* ---------- BUTTONS ---------- */
+#attempt-results #nextAttemptBtn,
+#final-results #saveDetailsBtn {
+    all: unset;
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .9em;
+    width: 100%;
+    height: clamp(52px, 8vh, 72px);
+    cursor: pointer;
+    color: var(--lp-gold);
+    font: clamp(10px, 1.15vw, 17px)/1 var(--lp-arcade);
+    letter-spacing: .02em;
+    text-shadow: 2px 2px 0 var(--lp-red);
+    filter: drop-shadow(0 0 9px rgba(255, 61, 87, .75));
+    transition: transform .12s;
+    animation: lpResultPulse 2s ease-in-out infinite;
+    --bc: linear-gradient(135deg, #ff3d57, #ff9f43 50%, #ff3d57);
+    --fill: #1b0f35;
+    --cut: 14px;
+    --bw: 3px;
+    --cut-in: calc(var(--cut) - var(--bw) * .586)
+}
+
+#attempt-results #nextAttemptBtn span,
+#final-results #saveDetailsBtn span {
+    color: var(--lp-gold);
+    font-size: 1.2em
+}
+
+#attempt-results #nextAttemptBtn:hover,
+#final-results #saveDetailsBtn:hover {
+    transform: translateY(-2px) scale(1.02)
+}
+
+#attempt-results #nextAttemptBtn:active,
+#final-results #saveDetailsBtn:active {
+    transform: translateY(2px) scale(.99)
+}
+
+#attempt-results #nextAttemptBtn:focus-visible,
+#attempt-results #skipAttemptBtn:focus-visible,
+#final-results #saveDetailsBtn:focus-visible {
+    outline: 3px dashed var(--lp-cream);
+    outline-offset: 5px
+}
+
+#attempt-results #skipAttemptBtn {
+    all: unset;
+    display: block;
+    width: max-content;
+    margin: 0 auto;
+    cursor: pointer;
+    color: #c9c6f0;
+    font: clamp(8px, .85vw, 12px)/1 var(--lp-arcade);
+    letter-spacing: .08em
+}
+
+#attempt-results #skipAttemptBtn::after {
+    content: " \00BB";
+    color: var(--lp-gold)
+}
+
+#attempt-results #skipAttemptBtn:hover {
+    color: var(--lp-cream);
+    text-shadow: 0 0 8px var(--lp-red)
+}
+
+@keyframes lpFloat {
+    0%, 100% { transform: translateY(0) }
+    50% { transform: translateY(-6px) }
+}
+
+@keyframes lpResultPulse {
+    0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 61, 87, .65)) }
+    50% { filter: drop-shadow(0 0 18px rgba(255, 159, 67, .95)) }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #attempt-results .result-medal,
+    #final-results .result-medal,
+    #attempt-results #nextAttemptBtn,
+    #final-results #saveDetailsBtn { animation: none }
+}
+
+/* small screens / short windows: stack and allow scrolling */
+@media (max-width: 900px), (max-height: 640px) {
+    #attempt-results.screen.active-screen,
+    #final-results.screen.active-screen {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible
+    }
+
+    #attempt-results .results-layout,
+    #final-results .final-layout { grid-template-columns: 1fr }
+
+    #attempt-results .result-hero,
+    #final-results .result-hero { align-items: center; text-align: center }
+}

@@ -1,0 +1,348 @@
+/* details.css â€” player information form. Link AFTER results.css.
+   Needs landing.css to include #details in its :is(...) lists. */
+
+/* ---------- STAGE ---------- */
+#details.screen.active-screen {
+    all: unset;
+    display: grid;
+    place-items: center;
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    padding: clamp(64px, 10vh, 100px) clamp(18px, 4vw, 64px) clamp(16px, 3vh, 36px);
+    color: var(--lp-cream);
+    image-rendering: pixelated;
+    background:
+        linear-gradient(rgba(143, 140, 255, .06) 1px, transparent 1px) 0 0 / 40px 40px,
+        linear-gradient(90deg, rgba(143, 140, 255, .06) 1px, transparent 1px) 0 0 / 40px 40px,
+        linear-gradient(180deg, #0b0d24, #150f33 55%, #21123d)
+}
+
+#details.screen.active-screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px)
+}
+
+#details.screen.active-screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 0, 0, .55))
+}
+
+/* ---------- PANEL ---------- */
+#details .center-card {
+    position: relative;
+    z-index: 3;
+    isolation: isolate;
+    box-sizing: border-box;
+    width: min(100%, 940px);
+    max-width: none;
+    margin: 0;
+    padding: clamp(18px, 3.2vh, 38px) clamp(20px, 3.4vw, 52px);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--lp-cream);
+    text-align: left;
+    filter: drop-shadow(0 0 16px rgba(50, 230, 255, .45));
+    --bc: var(--lp-cyan);
+    --fill: rgba(11, 13, 36, .94);
+    --cut: 18px;
+    --bw: 3px;
+    --cut-in: calc(var(--cut) - var(--bw) * .586)
+}
+
+#details .center-card::before,
+#details .center-card::after,
+#details #finalizeBtn::before,
+#details #finalizeBtn::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none
+}
+
+#details .center-card::before,
+#details #finalizeBtn::before {
+    inset: 0;
+    background: var(--bc);
+    clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut))
+}
+
+#details .center-card::after,
+#details #finalizeBtn::after {
+    inset: var(--bw);
+    background: var(--fill);
+    clip-path: polygon(var(--cut-in) 0, calc(100% - var(--cut-in)) 0, 100% var(--cut-in), 100% calc(100% - var(--cut-in)), calc(100% - var(--cut-in)) 100%, var(--cut-in) 100%, 0 calc(100% - var(--cut-in)), 0 var(--cut-in))
+}
+
+/* ---------- HEADER ---------- */
+#details .section-kicker {
+    display: flex;
+    align-items: center;
+    gap: .9em;
+    margin: 0 0 clamp(8px, 1.4vh, 14px);
+    color: var(--lp-green);
+    font: clamp(8px, .85vw, 12px)/1.4 var(--lp-arcade);
+    letter-spacing: .06em
+}
+
+#details .section-kicker::before {
+    content: "";
+    flex: none;
+    width: .9em;
+    height: .9em;
+    background: var(--lp-green);
+    box-shadow: 0 0 8px var(--lp-green);
+    animation: lpBlink 1.6s ease-in-out infinite
+}
+
+#details h2 {
+    margin: 0 0 clamp(8px, 1.4vh, 14px);
+    color: var(--lp-cream);
+    font: clamp(16px, min(2.4vw, 4vh), 32px)/1.4 var(--lp-arcade);
+    letter-spacing: 0;
+    text-shadow: 3px 3px 0 var(--lp-red), 5px 5px 0 rgba(255, 61, 87, .25)
+}
+
+/* one line instead of two */
+#details h2 br { display: none }
+
+#details h2 em {
+    margin-left: .6em;
+    color: var(--lp-gold);
+    font-style: normal
+}
+
+#details .muted {
+    max-width: 680px;
+    margin: 0 0 clamp(12px, 2vh, 20px);
+    color: #c9c6f0;
+    font: 500 clamp(13px, 1.1vw, 17px)/1.5 'Pixelify Sans', 'DM Sans', sans-serif
+}
+
+/* ---------- ID TAGS ---------- */
+#details .identity-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(10px, 1.4vw, 18px);
+    margin: 0 0 clamp(12px, 2vh, 20px);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none
+}
+
+#details .identity-strip span {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: clamp(8px, 1.3vh, 13px) clamp(12px, 1.2vw, 18px);
+    border: 2px solid var(--lp-cyan);
+    background: var(--lp-monitor);
+    color: var(--lp-cyan);
+    box-shadow: inset 0 0 14px rgba(0, 0, 0, .7), 0 0 10px rgba(50, 230, 255, .3);
+    font: clamp(7px, .72vw, 10px)/1.3 var(--lp-arcade);
+    letter-spacing: .08em
+}
+
+#details .identity-strip span:first-child {
+    border-color: var(--lp-gold);
+    box-shadow: inset 0 0 14px rgba(0, 0, 0, .7), 0 0 10px rgba(255, 214, 90, .4)
+}
+
+#details .identity-strip strong {
+    display: block;
+    margin: 0;
+    color: var(--lp-gold);
+    font: clamp(22px, 3.2vh, 32px)/1 var(--lp-lcd);
+    letter-spacing: .12em;
+    overflow-wrap: anywhere
+}
+
+#details .identity-strip span:last-child strong { color: var(--lp-cream) }
+
+/* ---------- FIELDS ---------- */
+#details .details-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(10px, 1.8vh, 18px) clamp(12px, 1.6vw, 22px);
+    margin: 0
+}
+
+/* full name gets the whole first row */
+#details .details-form label:first-child { grid-column: 1 / -1 }
+
+#details .details-form label {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    color: var(--lp-cyan);
+    font: clamp(7px, .75vw, 10px)/1.3 var(--lp-arcade);
+    letter-spacing: .08em
+}
+
+#details .details-form input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: clamp(44px, 6.6vh, 62px);
+    margin: 0;
+    padding: 0 16px;
+    border: 2px solid var(--lp-cyan);
+    border-radius: 0;
+    outline: 0;
+    background: var(--lp-monitor);
+    color: var(--lp-gold);
+    caret-color: var(--lp-green);
+    font: clamp(20px, 2.1vw, 28px)/1 var(--lp-lcd);
+    letter-spacing: .05em;
+    box-shadow: inset 0 0 14px rgba(0, 0, 0, .75), 0 0 8px rgba(50, 230, 255, .3);
+    transition: border-color .12s, box-shadow .12s
+}
+
+#details .details-form input::placeholder { color: rgba(255, 240, 194, .3) }
+
+#details .details-form input:focus {
+    border-color: var(--lp-gold);
+    box-shadow: inset 0 0 14px rgba(0, 0, 0, .75), 0 0 14px rgba(255, 214, 90, .55)
+}
+
+/* browser autofill turned the GCash field light blue: keep it on the monitor */
+#details .details-form input:-webkit-autofill,
+#details .details-form input:-webkit-autofill:hover,
+#details .details-form input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--lp-gold);
+    caret-color: var(--lp-green);
+    -webkit-box-shadow: 0 0 0 1000px #06151d inset, 0 0 8px rgba(50, 230, 255, .3);
+    box-shadow: 0 0 0 1000px #06151d inset, 0 0 8px rgba(50, 230, 255, .3);
+    transition: background-color 9999s ease-in-out 0s
+}
+
+/* ---------- CONSENT ---------- */
+#details .consent {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: clamp(12px, 2vh, 20px) 0;
+    cursor: pointer;
+    color: #c9c6f0;
+    font: 500 clamp(12px, 1vw, 15px)/1.4 'Pixelify Sans', 'DM Sans', sans-serif;
+    letter-spacing: 0
+}
+
+/* pixel checkbox (the old rule stretched it to 100% width) */
+#details .consent input {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: none;
+    display: block;
+    box-sizing: border-box;
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    padding: 0;
+    border: 2px solid var(--lp-cyan);
+    border-radius: 0;
+    background: var(--lp-monitor);
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, .75), 0 0 8px rgba(50, 230, 255, .4);
+    cursor: pointer
+}
+
+#details .consent input:checked {
+    border-color: var(--lp-green);
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, .75), 0 0 10px rgba(57, 239, 140, .6)
+}
+
+#details .consent input:checked::before {
+    content: "";
+    display: block;
+    width: 12px;
+    height: 12px;
+    margin: 4px;
+    background: var(--lp-green);
+    box-shadow: 0 0 8px var(--lp-green)
+}
+
+#details .consent input:focus-visible {
+    outline: 3px dashed var(--lp-cream);
+    outline-offset: 4px
+}
+
+#details .consent span { display: block }
+
+/* ---------- BUTTON ---------- */
+#details #finalizeBtn {
+    all: unset;
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .9em;
+    width: 100%;
+    height: clamp(50px, 7.6vh, 70px);
+    cursor: pointer;
+    color: var(--lp-gold);
+    font: clamp(10px, 1.2vw, 18px)/1 var(--lp-arcade);
+    letter-spacing: .02em;
+    text-shadow: 2px 2px 0 var(--lp-red);
+    filter: drop-shadow(0 0 9px rgba(255, 61, 87, .75));
+    transition: transform .12s;
+    animation: lpDetailsPulse 2s ease-in-out infinite;
+    --bc: linear-gradient(135deg, #ff3d57, #ff9f43 50%, #ff3d57);
+    --fill: #1b0f35;
+    --cut: 14px;
+    --bw: 3px;
+    --cut-in: calc(var(--cut) - var(--bw) * .586)
+}
+
+#details #finalizeBtn span {
+    color: var(--lp-gold);
+    font-size: 1.2em;
+    line-height: 1
+}
+
+#details #finalizeBtn:hover { transform: translateY(-2px) scale(1.02) }
+#details #finalizeBtn:active { transform: translateY(2px) scale(.99) }
+
+#details #finalizeBtn:focus-visible {
+    outline: 3px dashed var(--lp-cream);
+    outline-offset: 5px
+}
+
+@keyframes lpDetailsPulse {
+    0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 61, 87, .65)) }
+    50% { filter: drop-shadow(0 0 18px rgba(255, 159, 67, .95)) }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #details #finalizeBtn { animation: none }
+}
+
+/* ---------- small / short screens: scroll instead of squeezing ---------- */
+@media (max-width: 900px), (max-height: 680px) {
+    #details.screen.active-screen {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible
+    }
+}
+
+@media (max-width: 640px) {
+    #details .details-form,
+    #details .identity-strip { grid-template-columns: 1fr }
+    #details h2 em { margin-left: 0; display: block }
+}

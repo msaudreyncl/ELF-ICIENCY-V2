@@ -1,0 +1,587 @@
+/* play.css â€” countdown + live run. Link AFTER ready.css.
+   Needs landing.css to include #countdown and #active in its :is(...) lists. */
+
+/* ---------- SHARED STAGE ---------- */
+#countdown.screen.active-screen,
+#active.screen.active-screen {
+    all: unset;
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    color: var(--lp-cream);
+    image-rendering: pixelated;
+    background:
+        linear-gradient(rgba(143, 140, 255, .06) 1px, transparent 1px) 0 0 / 40px 40px,
+        linear-gradient(90deg, rgba(143, 140, 255, .06) 1px, transparent 1px) 0 0 / 40px 40px,
+        linear-gradient(180deg, #0b0d24, #150f33 55%, #21123d)
+}
+
+#countdown.screen.active-screen::before,
+#active.screen.active-screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px)
+}
+
+#countdown.screen.active-screen::after,
+#active.screen.active-screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 0, 0, .55))
+}
+
+/* no falling snow over the live timer */
+body:has(#active.active-screen) .snow {
+    display: none
+}
+
+/* ================= COUNTDOWN ================= */
+#countdown.screen.active-screen {
+    display: grid;
+    place-items: center;
+    padding: clamp(64px, 10vh, 110px) 4vw clamp(24px, 5vh, 60px)
+}
+
+#countdown .countdown-content {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(16px, 3.4vh, 32px);
+    text-align: center
+}
+
+#countdown .section-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .9em;
+    margin: 0;
+    color: var(--lp-green);
+    font: clamp(9px, .95vw, 14px)/1.5 var(--lp-arcade);
+    letter-spacing: .08em
+}
+
+#countdown .section-kicker::before {
+    content: "";
+    flex: none;
+    width: .9em;
+    height: .9em;
+    background: var(--lp-green);
+    box-shadow: 0 0 8px var(--lp-green);
+    animation: lpBlink 1s ease-in-out infinite
+}
+
+/* the number lives inside the game's own ring */
+#countdown .countdown-number {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: clamp(220px, 46vh, 440px);
+    aspect-ratio: 1;
+    margin: 0;
+    border: clamp(10px, 2vh, 20px) solid var(--lp-cream);
+    border-radius: 50%;
+    background: radial-gradient(circle, #0d3440 0, var(--lp-monitor) 70%);
+    color: var(--lp-gold);
+    font: clamp(80px, 22vh, 220px)/1 var(--lp-arcade);
+    letter-spacing: 0;
+    white-space: nowrap;
+    text-indent: .08em;
+    text-shadow: 6px 6px 0 var(--lp-red), 10px 10px 0 rgba(255, 61, 87, .28);
+    box-shadow:
+        0 0 0 clamp(4px, .8vh, 8px) #233043,
+        0 0 44px rgba(255, 240, 194, .5),
+        inset 0 0 44px rgba(0, 0, 0, .85);
+    animation: lpCountPop 1s ease-out infinite
+}
+
+#countdown .countdown-caption {
+    margin: 0;
+    color: var(--lp-cyan);
+    font: 500 clamp(15px, 1.5vw, 22px)/1.4 'Pixelify Sans', 'DM Sans', sans-serif;
+    letter-spacing: .04em;
+    text-shadow: 0 0 10px rgba(50, 230, 255, .6)
+}
+
+@keyframes lpCountPop {
+    0% { transform: scale(1.22); opacity: .35 }
+    22% { transform: scale(.96); opacity: 1 }
+    100% { transform: scale(1); opacity: 1 }
+}
+
+/* ================= LIVE RUN ================= */
+#active.screen.active-screen {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 2vh, 22px);
+    padding: clamp(64px, 10vh, 100px) clamp(18px, 3vw, 56px) clamp(16px, 3vh, 32px)
+}
+
+/* ----- header ----- */
+#active .game-header {
+    position: relative;
+    z-index: 3;
+    flex: none;
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    width: min(1280px, 100%);
+    max-width: none;
+    margin: 0 auto;
+    padding: 0
+}
+
+#active .game-header > div {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 18px;
+    row-gap: 10px;
+    margin: 0
+}
+
+#active .section-kicker {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: .9em;
+    margin: 0;
+    color: var(--lp-green);
+    font: clamp(8px, .85vw, 12px)/1.4 var(--lp-arcade);
+    letter-spacing: .06em
+}
+
+#active .section-kicker::before {
+    content: "";
+    flex: none;
+    width: .9em;
+    height: .9em;
+    background: var(--lp-red);
+    box-shadow: 0 0 8px var(--lp-red);
+    animation: lpBlink 1s steps(1) infinite
+}
+
+#active h2 {
+    margin: 0;
+    color: var(--lp-cream);
+    font: clamp(14px, min(1.9vw, 3.4vh), 28px)/1.4 var(--lp-arcade);
+    letter-spacing: 0;
+    text-shadow: 3px 3px 0 var(--lp-red), 5px 5px 0 rgba(255, 61, 87, .25)
+}
+
+#active .active-attempt {
+    margin: 0;
+    padding: 7px 12px;
+    border: 2px solid var(--lp-gold);
+    background: #150f33;
+    color: var(--lp-cream);
+    box-shadow: 0 0 10px rgba(255, 214, 90, .4);
+    font: clamp(8px, .8vw, 11px)/1.2 var(--lp-arcade);
+    letter-spacing: .06em;
+    white-space: nowrap
+}
+
+#active .active-attempt strong {
+    color: var(--lp-gold);
+    font-weight: 400
+}
+
+/* ----- main row ----- */
+#active .game-board {
+    position: relative;
+    z-index: 3;
+    flex: 1 1 0;
+    min-height: 0;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: clamp(12px, 1.8vw, 28px);
+    width: min(1280px, 100%);
+    max-width: none;
+    margin: 0 auto;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none
+}
+
+#active .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: clamp(10px, 1.6vh, 18px);
+    min-height: 0;
+    margin: 0
+}
+
+/* ----- course + controls ----- */
+#active .course-control {
+    position: relative;
+    z-index: 3;
+    flex: none;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "track track" "copy buttons";
+    align-items: center;
+    gap: clamp(12px, 2vh, 20px) 24px;
+    width: min(1280px, 100%);
+    max-width: none;
+    margin: 0 auto;
+    padding: clamp(14px, 2.2vh, 24px) clamp(16px, 2vw, 30px)
+}
+
+#active .course-track {
+    grid-area: track;
+    position: relative;
+    margin: 0
+}
+
+#active .course-copy {
+    grid-area: copy;
+    display: grid;
+    gap: 8px;
+    margin: 0
+}
+
+#active .course-copy strong {
+    color: var(--lp-cyan);
+    font: clamp(8px, .85vw, 12px)/1.4 var(--lp-arcade);
+    letter-spacing: .06em
+}
+
+#active .course-copy span {
+    color: #c9c6f0;
+    font: 500 clamp(13px, 1.05vw, 16px)/1.4 'Pixelify Sans', 'DM Sans', sans-serif
+}
+
+#active .control-buttons {
+    grid-area: buttons;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: clamp(8px, 1vw, 14px);
+    margin: 0
+}
+
+/* track: recolour only, so the existing ring movement keeps working */
+#active .track-line {
+    background: var(--lp-gold);
+    box-shadow: 0 0 8px rgba(255, 214, 90, .7);
+    opacity: 1
+}
+
+#active .track-start {
+    border-radius: 0;
+    background: var(--lp-green);
+    box-shadow: 0 0 10px var(--lp-green)
+}
+
+#active .track-finish {
+    border-radius: 0;
+    background: var(--lp-red);
+    box-shadow: 0 0 10px var(--lp-red)
+}
+
+#active .track-ring {
+    border-color: var(--lp-cream);
+    background: var(--lp-monitor);
+    box-shadow: 0 0 0 3px #233043, 0 0 10px var(--lp-cream)
+}
+
+/* ----- buttons (reset first, frame technique second) ----- */
+#active .abort-button,
+#active .control-button {
+    all: unset;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .8em;
+    min-height: 44px;
+    cursor: pointer;
+    font: clamp(9px, .95vw, 14px)/1 var(--lp-arcade);
+    letter-spacing: .03em;
+    transition: transform .12s
+}
+
+#active .abort-button {
+    padding: 0 clamp(14px, 1.4vw, 22px);
+    color: var(--lp-cream);
+    --bc: var(--lp-red);
+    --fill: #1a0a1c;
+    --glow: rgba(255, 61, 87, .6);
+    --cut: 10px;
+    --bw: 2px
+}
+
+#active .control-button {
+    height: clamp(48px, 7vh, 66px);
+    padding: 0 clamp(14px, 1.6vw, 28px);
+    --cut: 12px;
+    --bw: 3px
+}
+
+#active .control-button.danger {
+    color: var(--lp-gold);
+    text-shadow: 2px 2px 0 var(--lp-red);
+    --bc: linear-gradient(135deg, #ff3d57, #ff9f43 50%, #ff3d57);
+    --fill: #1b0f35;
+    --glow: rgba(255, 61, 87, .8)
+}
+
+#active .control-button.undo {
+    color: var(--lp-cream);
+    background: none;
+    --bc: var(--lp-cyan);
+    --fill: #0b0d24;
+    --glow: rgba(50, 230, 255, .6)
+}
+
+#active .control-button.success {
+    color: var(--lp-green);
+    --bc: var(--lp-green);
+    --fill: #06151d;
+    --glow: rgba(57, 239, 140, .65)
+}
+
+#active .abort-button:hover,
+#active .control-button:hover {
+    transform: translateY(-2px) scale(1.03)
+}
+
+#active .abort-button:active,
+#active .control-button:active {
+    transform: translateY(2px) scale(.98)
+}
+
+#active .abort-button:focus-visible,
+#active .control-button:focus-visible {
+    outline: 3px dashed var(--lp-cream);
+    outline-offset: 4px
+}
+
+/* ----- SHARED CHAMFERED FRAME ----- */
+#active :is(.timer-panel, .stat-card, .course-control, .abort-button, .control-button) {
+    position: relative;
+    isolation: isolate;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    filter: drop-shadow(0 0 8px var(--glow));
+    --cut-in: calc(var(--cut) - var(--bw) * .586)
+}
+
+#active :is(.timer-panel, .stat-card, .course-control, .abort-button, .control-button)::before,
+#active :is(.timer-panel, .stat-card, .course-control, .abort-button, .control-button)::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none
+}
+
+#active :is(.timer-panel, .stat-card, .course-control, .abort-button, .control-button)::before {
+    inset: 0;
+    background: var(--bc);
+    clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut))
+}
+
+#active :is(.timer-panel, .stat-card, .course-control, .abort-button, .control-button)::after {
+    inset: var(--bw);
+    background: var(--fill);
+    clip-path: polygon(var(--cut-in) 0, calc(100% - var(--cut-in)) 0, 100% var(--cut-in), 100% calc(100% - var(--cut-in)), calc(100% - var(--cut-in)) 100%, var(--cut-in) 100%, 0 calc(100% - var(--cut-in)), 0 var(--cut-in))
+}
+
+#active .course-control {
+    --bc: var(--lp-cyan);
+    --fill: rgba(11, 13, 36, .94);
+    --glow: rgba(50, 230, 255, .45);
+    --cut: 14px;
+    --bw: 2px
+}
+
+/* ----- TIMER PANEL (oscilloscope) ----- */
+#active .timer-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box;
+    min-height: 0;
+    margin: 0;
+    padding: clamp(16px, 2.6vh, 30px) clamp(18px, 2.4vw, 36px);
+    color: var(--lp-cream);
+    --bc: var(--lp-red);
+    --fill: var(--lp-monitor);
+    --glow: rgba(255, 61, 87, .75);
+    --cut: 18px;
+    --bw: 4px
+}
+
+/* monitor grid on the screen layer */
+#active .timer-panel::after {
+    background:
+        linear-gradient(rgba(29, 90, 99, .28) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(90deg, rgba(29, 90, 99, .28) 1px, transparent 1px) 0 0 / 24px 24px,
+        var(--fill)
+}
+
+#active .timer-panel .panel-label {
+    color: var(--lp-cyan);
+    font: clamp(8px, .85vw, 12px)/1.4 var(--lp-arcade);
+    letter-spacing: .08em
+}
+
+#active .timer {
+    display: grid;
+    place-items: center;
+    flex: 1 1 auto;
+    margin: 0;
+    color: var(--lp-gold);
+    font: clamp(90px, min(15vw, 26vh), 260px)/.9 var(--lp-lcd);
+    letter-spacing: .02em;
+    text-align: center;
+    text-shadow: 0 0 22px rgba(255, 214, 90, .55), 0 0 4px rgba(255, 214, 90, .9)
+}
+
+#active .time-bar {
+    height: clamp(12px, 1.8vh, 18px);
+    margin: 0 0 clamp(10px, 1.6vh, 16px);
+    border: 2px solid var(--lp-cyan);
+    border-radius: 0;
+    background: #06151d;
+    box-shadow: 0 0 8px rgba(50, 230, 255, .4);
+    overflow: hidden
+}
+
+#active .time-bar span {
+    display: block;
+    height: 100%;
+    border-radius: 0;
+    background: repeating-linear-gradient(90deg, var(--lp-gold) 0 8px, transparent 8px 11px)
+}
+
+#active .timer-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    color: #c9c6f0;
+    font: clamp(8px, .8vw, 11px)/1.4 var(--lp-arcade);
+    letter-spacing: .06em
+}
+
+#active .timer-meta strong {
+    color: var(--lp-cream);
+    font-weight: 400
+}
+
+/* last 30 seconds */
+#active .timer-panel.urgent .timer {
+    color: var(--lp-red);
+    text-shadow: 0 0 22px rgba(255, 61, 87, .8);
+    animation: lpBlink 1s steps(1) infinite
+}
+
+#active .timer-panel.urgent .time-bar span {
+    background: repeating-linear-gradient(90deg, var(--lp-red) 0 8px, transparent 8px 11px)
+}
+
+/* ----- STAT CARDS ----- */
+#active .stat-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box;
+    min-height: 0;
+    margin: 0;
+    padding: clamp(12px, 2vh, 22px) clamp(14px, 1.6vw, 24px);
+    --bc: var(--lp-cyan);
+    --fill: #0b0d24;
+    --glow: rgba(50, 230, 255, .5);
+    --cut: 10px;
+    --bw: 2px
+}
+
+#active .stat-card:nth-child(3) {
+    --bc: var(--lp-gold);
+    --glow: rgba(255, 214, 90, .55)
+}
+
+#active .stats-grid .stat-card .panel-label {
+    color: var(--lp-cyan);
+    font: clamp(8px, .8vw, 11px)/1.4 var(--lp-arcade);
+    letter-spacing: .06em
+}
+
+#active .stats-grid .stat-card strong {
+    display: block;
+    color: var(--lp-cream);
+    font: clamp(34px, min(4.6vw, 7.2vh), 84px)/1 var(--lp-lcd);
+    letter-spacing: .02em
+}
+
+#active .stats-grid .stat-card:nth-child(2) strong { color: var(--lp-red) }
+#active .stats-grid .stat-card:nth-child(3) strong { color: var(--lp-gold) }
+#active .stats-grid .stat-card:nth-child(4) strong { color: var(--lp-green) }
+
+#active .stat-card small {
+    color: #c9c6f0;
+    font: 500 clamp(12px, 1vw, 15px)/1.3 'Pixelify Sans', 'DM Sans', sans-serif
+}
+
+/* ----- feedback when the wire is touched ----- */
+#active .penalty-float {
+    top: 22px;
+    right: 26px;
+    z-index: 10;
+    color: var(--lp-red);
+    font: clamp(10px, 1.2vw, 18px)/1 var(--lp-arcade);
+    text-shadow: 2px 2px 0 #1b0f35
+}
+
+@keyframes wire-hit-flash {
+    0%, 100% { filter: none; transform: none }
+    20% { filter: brightness(1.35) drop-shadow(0 0 24px rgba(255, 61, 87, .95)); transform: translateX(-5px) }
+    45% { transform: translateX(5px) }
+    70% { transform: translateX(-2px) }
+}
+
+#active .game-board.wire-hit {
+    animation: wire-hit-flash .38s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #countdown .countdown-number,
+    #active .timer-panel.urgent .timer { animation: none }
+}
+
+/* small screens / short windows: allow scrolling */
+@media (max-width: 900px), (max-height: 640px) {
+    #active.screen.active-screen,
+    #countdown.screen.active-screen {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible
+    }
+
+    #active .game-board { grid-template-columns: 1fr; flex: none }
+    #active .timer-panel { min-height: 280px }
+    #active .stats-grid { min-height: 260px }
+    #active .course-control { grid-template-columns: 1fr; grid-template-areas: "track" "copy" "buttons" }
+    #active .control-buttons { justify-content: stretch }
+    #active .control-button { flex: 1 1 140px }
+}

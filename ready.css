@@ -1,0 +1,319 @@
+/* Player-ready pause screen: same arcade cabinet language as registration. */
+#ready.screen.active-screen {
+    all: unset;
+    display: grid;
+    place-items: center;
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    padding: clamp(64px, 10vh, 110px) 4vw clamp(40px, 8vh, 110px);
+    color: var(--lp-cream);
+    image-rendering: pixelated;
+    background: linear-gradient(rgba(143, 140, 255, .06) 1px, transparent 1px) 0 0/40px 40px, linear-gradient(90deg, rgba(143, 140, 255, .06) 1px, transparent 1px) 0 0/40px 40px, linear-gradient(180deg, #0b0d24, #150f33 55%, #21123d)
+}
+
+#ready.screen.active-screen:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px)
+}
+
+#ready.screen.active-screen:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 0, 0, .55))
+}
+
+#ready .center-card {
+    position: relative;
+    z-index: 3;
+    isolation: isolate;
+    box-sizing: border-box;
+    width: min(92vw, 760px);
+    max-width: none;
+    margin: 0;
+    padding: clamp(24px, 4vh, 48px) clamp(22px, 4vw, 56px);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--lp-cream);
+    text-align: center;
+    filter: drop-shadow(0 0 16px rgba(50, 230, 255, .45));
+    --bc: var(--lp-cyan);
+    --fill: rgba(11, 13, 36, .94);
+    --cut: 18px;
+    --bw: 3px;
+    --cut-in: calc(var(--cut) - var(--bw)*.586)
+}
+
+#ready .center-card:before,
+#ready .center-card:after,
+#ready .primary-button:before,
+#ready .primary-button:after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none
+}
+
+#ready .center-card:before,
+#ready .primary-button:before {
+    inset: 0;
+    background: var(--bc);
+    clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut))
+}
+
+#ready .center-card:after,
+#ready .primary-button:after {
+    inset: var(--bw);
+    background: var(--fill);
+    clip-path: polygon(var(--cut-in) 0, calc(100% - var(--cut-in)) 0, 100% var(--cut-in), 100% calc(100% - var(--cut-in)), calc(100% - var(--cut-in)) 100%, var(--cut-in) 100%, 0 calc(100% - var(--cut-in)), 0 var(--cut-in))
+}
+
+#ready .section-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .9em;
+    margin: 0 0 clamp(10px, 1.8vh, 16px);
+    color: var(--lp-green);
+    font: clamp(8px, .85vw, 12px)/1.4 var(--lp-arcade);
+    letter-spacing: .06em
+}
+
+#ready .section-kicker:before {
+    content: "";
+    flex: none;
+    width: .9em;
+    height: .9em;
+    background: var(--lp-green);
+    box-shadow: 0 0 8px var(--lp-green);
+    animation: lpBlink 1.6s ease-in-out infinite
+}
+
+#ready .player-badge {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 0 clamp(14px, 2.4vh, 22px);
+    padding: 8px 16px;
+    border: 2px solid var(--lp-gold);
+    border-radius: 0;
+    background: #150f33;
+    color: var(--lp-gold);
+    box-shadow: 0 0 10px rgba(255, 214, 90, .45);
+    font: clamp(16px, 1.6vw, 24px)/1 var(--lp-lcd);
+    letter-spacing: .14em
+}
+
+#ready .player-badge span {
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit
+}
+
+#ready h2 {
+    margin: 0 0 clamp(12px, 2vh, 20px);
+    color: var(--lp-cream);
+    font: clamp(16px, min(2.4vw, 4.2vh), 32px)/1.5 var(--lp-arcade);
+    overflow-wrap: anywhere;
+    text-shadow: 3px 3px 0 var(--lp-red), 5px 5px 0 rgba(255, 61, 87, .25)
+}
+
+#ready h2 #playerGreeting {
+    color: var(--lp-gold)
+}
+
+#ready .muted {
+    max-width: 560px;
+    margin: 0 auto clamp(16px, 2.6vh, 26px);
+    color: #c9c6f0;
+    font: 500 clamp(14px, 1.2vw, 18px)/1.6 'Pixelify Sans', 'DM Sans', sans-serif
+}
+
+#ready .attempt-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .9em;
+    margin: 0 0 clamp(14px, 2.4vh, 22px);
+    color: var(--lp-cream);
+    font: clamp(8px, .85vw, 12px)/1.6 var(--lp-arcade);
+    letter-spacing: .06em
+}
+
+#ready .attempt-label:before {
+    content: "";
+    width: 1.8em;
+    height: 1.8em;
+    background: url('assets/icons/heart-full.png') center/contain no-repeat;
+    image-rendering: pixelated
+}
+
+#ready .attempt-label strong {
+    color: var(--lp-gold);
+    font-weight: 400
+}
+
+#ready .attempt-dot {
+    display: inline-block;
+    width: .7em;
+    height: .7em;
+    margin: 0;
+    border-radius: 0;
+    background: var(--lp-red);
+    box-shadow: 0 0 8px var(--lp-red)
+}
+
+#ready .ready-instruction {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-sizing: border-box;
+    width: min(100%, 560px);
+    margin: 0 auto clamp(18px, 3vh, 28px);
+    padding: 14px 18px;
+    border: 2px solid var(--lp-green);
+    border-radius: 0;
+    background: var(--lp-monitor);
+    text-align: left;
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, .75), 0 0 12px rgba(57, 239, 140, .4)
+}
+
+#ready .ready-light {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 0;
+    background: var(--lp-green);
+    box-shadow: 0 0 10px var(--lp-green);
+    animation: lpBlink 1.2s ease-in-out infinite
+}
+
+#ready .ready-instruction strong {
+    display: block;
+    color: var(--lp-green);
+    font: clamp(8px, .85vw, 12px)/1.5 var(--lp-arcade);
+    letter-spacing: .04em
+}
+
+#ready .ready-instruction small {
+    display: block;
+    margin-top: 8px;
+    color: var(--lp-cream);
+    font: 500 clamp(13px, 1.05vw, 16px)/1.5 'Pixelify Sans', 'DM Sans', sans-serif
+}
+
+#ready .primary-button {
+    all: unset;
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .9em;
+    width: min(100%, 560px);
+    height: clamp(52px, 8vh, 76px);
+    margin: 0 auto;
+    cursor: pointer;
+    color: var(--lp-gold);
+    font: clamp(12px, 1.4vw, 20px)/1 var(--lp-arcade);
+    text-shadow: 2px 2px 0 var(--lp-red);
+    filter: drop-shadow(0 0 9px rgba(255, 61, 87, .75));
+    transition: transform .12s;
+    animation: lpReadyPulse 2s ease-in-out infinite;
+    --bc: linear-gradient(135deg, #ff3d57, #ff9f43 50%, #ff3d57);
+    --fill: #1b0f35;
+    --cut: 14px;
+    --bw: 3px;
+    --cut-in: calc(var(--cut) - var(--bw)*.586)
+}
+
+#ready .primary-button span {
+    color: var(--lp-gold);
+    font-size: 1.2em
+}
+
+#ready .primary-button:hover {
+    transform: translateY(-2px) scale(1.03)
+}
+
+#ready .primary-button:active {
+    transform: translateY(2px) scale(.99)
+}
+
+#ready .primary-button:focus-visible,
+#ready .text-button:focus-visible {
+    outline: 3px dashed var(--lp-cream);
+    outline-offset: 5px
+}
+
+#ready .text-button {
+    all: unset;
+    display: block;
+    margin: clamp(16px, 2.6vh, 24px) auto 0;
+    width: max-content;
+    cursor: pointer;
+    color: #c9c6f0;
+    font: clamp(8px, .85vw, 12px)/1 var(--lp-arcade);
+    letter-spacing: .08em
+}
+
+#ready .text-button:before {
+    content: "‹ ";
+    color: var(--lp-gold)
+}
+
+#ready .text-button:hover {
+    color: var(--lp-cream);
+    text-shadow: 0 0 8px var(--lp-red)
+}
+
+@keyframes lpReadyPulse {
+
+    0%,
+    100% {
+        filter: drop-shadow(0 0 8px rgba(255, 61, 87, .65))
+    }
+
+    50% {
+        filter: drop-shadow(0 0 18px rgba(255, 159, 67, .95))
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    #ready .primary-button {
+        animation: none
+    }
+}
+
+@media(max-width:900px), (max-height:700px) {
+    #ready.screen.active-screen {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible
+    }
+}
+
+/* wider check box so the title stays on one line */
+#ready .ready-instruction {
+    width: min(100%, 600px);
+    max-width: none;
+}
+#ready .ready-instruction strong {
+    white-space: nowrap;
+}
+@media (max-width: 600px) {
+    #ready .ready-instruction strong { white-space: normal; }
+}

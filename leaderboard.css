@@ -1,0 +1,448 @@
+/* leaderboard.css â€” Hall of Elves: podium + arcade scoreboard. Link AFTER details.css.
+   Needs landing.css to include #leaderboard in its :is(...) lists. */
+
+/* ---------- STAGE (grid: header / podium / scoreboard / footer) ---------- */
+#leaderboard.screen.active-screen {
+    all: unset;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+        "head  head"
+        "pod   pod"
+        "table table"
+        "note  ctrl";
+    column-gap: 20px;
+    row-gap: clamp(10px, 1.8vh, 18px);
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    /* centre a 1180px column without an extra wrapper */
+    padding: clamp(64px, 9vh, 92px) max(4vw, calc((100% - 1180px) / 2)) clamp(14px, 2.6vh, 28px);
+    color: var(--lp-cream);
+    image-rendering: pixelated;
+    background:
+        linear-gradient(rgba(143, 140, 255, .06) 1px, transparent 1px) 0 0 / 40px 40px,
+        linear-gradient(90deg, rgba(143, 140, 255, .06) 1px, transparent 1px) 0 0 / 40px 40px,
+        linear-gradient(180deg, #0b0d24, #150f33 55%, #21123d)
+}
+
+#leaderboard.screen.active-screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px)
+}
+
+#leaderboard.screen.active-screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 0, 0, .55))
+}
+
+#leaderboard > * { position: relative; z-index: 3 }
+#leaderboard [hidden] { display: none !important }
+
+/* ---------- HEADER ---------- */
+#leaderboard .board-header {
+    grid-area: head;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    max-width: none;
+    margin: 0
+}
+
+#leaderboard .board-header > div { display: grid; gap: clamp(6px, 1vh, 10px) }
+
+#leaderboard .section-kicker {
+    display: flex;
+    align-items: center;
+    gap: .9em;
+    margin: 0;
+    color: var(--lp-green);
+    font: clamp(8px, .85vw, 12px)/1.4 var(--lp-arcade);
+    letter-spacing: .06em
+}
+
+#leaderboard .section-kicker::before {
+    content: "";
+    flex: none;
+    width: .9em;
+    height: .9em;
+    background: var(--lp-green);
+    box-shadow: 0 0 8px var(--lp-green);
+    animation: lpBlink 1.6s ease-in-out infinite
+}
+
+#leaderboard h2 {
+    margin: 0;
+    color: var(--lp-gold);
+    font: clamp(18px, min(2.8vw, 5vh), 38px)/1.3 var(--lp-arcade);
+    letter-spacing: 0;
+    text-shadow: 3px 3px 0 var(--lp-red), 5px 5px 0 rgba(255, 61, 87, .25)
+}
+
+#leaderboard .board-header .muted {
+    margin: 0;
+    color: var(--lp-cyan);
+    font: 500 clamp(13px, 1.15vw, 18px)/1.4 'Pixelify Sans', 'DM Sans', sans-serif;
+    text-shadow: 0 0 10px rgba(50, 230, 255, .5)
+}
+
+/* ---------- PODIUM ---------- */
+#leaderboard #podium {
+    grid-area: pod;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(8px, 1.2vw, 18px);
+    height: clamp(190px, 33vh, 350px);
+    max-width: none;
+    margin: 0;
+    padding: 0
+}
+
+/* glowing floor under the podium */
+#leaderboard #podium::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -3px;
+    height: 4px;
+    background: var(--lp-cyan);
+    box-shadow: 0 0 14px var(--lp-cyan), 0 0 3px #fff
+}
+
+#leaderboard .podium-place {
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(4px, .8vh, 8px);
+    width: clamp(120px, 19vw, 260px);
+    min-height: 0;
+    margin: 0;
+    padding: clamp(10px, 1.8vh, 18px) 10px 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    text-align: center;
+    filter: drop-shadow(0 0 4px var(--bc)) drop-shadow(0 0 14px var(--bc));
+    animation: lpRise .55s cubic-bezier(.2, .9, .3, 1) both;
+    --cut: 14px;
+    --bw: 3px;
+    --cut-in: calc(var(--cut) - var(--bw) * .586)
+}
+
+/* top corners chamfered, bottom sits flat on the floor */
+#leaderboard .podium-place::before,
+#leaderboard .podium-place::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none
+}
+
+#leaderboard .podium-place::before {
+    inset: 0;
+    background: var(--bc);
+    clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%, 0 var(--cut))
+}
+
+#leaderboard .podium-place::after {
+    inset: var(--bw) var(--bw) 0;
+    background: var(--fill);
+    clip-path: polygon(var(--cut-in) 0, calc(100% - var(--cut-in)) 0, 100% var(--cut-in), 100% 100%, 0 100%, 0 var(--cut-in))
+}
+
+#leaderboard .podium-place.place-1 {
+    order: 2;
+    height: 100%;
+    animation-delay: .65s;
+    --bc: var(--lp-gold);
+    --fill: linear-gradient(180deg, #5a4614 0%, #2b1b3d 70%, #150f33 100%)
+}
+
+#leaderboard .podium-place.place-2 {
+    order: 1;
+    height: 76%;
+    animation-delay: .35s;
+    --bc: var(--lp-cyan);
+    --fill: linear-gradient(180deg, #0f4a55 0%, #15264a 70%, #0b0d24 100%)
+}
+
+#leaderboard .podium-place.place-3 {
+    order: 3;
+    height: 58%;
+    animation-delay: .1s;
+    --bc: #ff9f43;
+    --fill: linear-gradient(180deg, #5a3010 0%, #2b1b3d 70%, #150f33 100%)
+}
+
+#leaderboard .podium-place strong {
+    display: block;
+    max-width: 100%;
+    margin: 0;
+    color: var(--lp-cream);
+    font: 600 clamp(15px, 1.45vw, 23px)/1.2 'Pixelify Sans', 'DM Sans', sans-serif;
+    letter-spacing: .02em;
+    overflow-wrap: anywhere;
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, .6)
+}
+
+#leaderboard .podium-place small {
+    display: block;
+    margin: 0;
+    color: var(--bc);
+    font: clamp(26px, min(3.2vw, 5.2vh), 50px)/1 var(--lp-lcd);
+    letter-spacing: .04em;
+    text-shadow: 0 0 14px var(--bc)
+}
+
+#leaderboard .podium-place b {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: clamp(6px, 1.2vh, 12px);
+    color: var(--bc);
+    font: clamp(18px, 2.6vw, 38px)/1 var(--lp-arcade);
+    letter-spacing: 0;
+    text-shadow: 3px 3px 0 rgba(0, 0, 0, .55)
+}
+
+/* champion trophy above the winner's name */
+#leaderboard .podium-place.place-1 strong::before {
+    content: "";
+    display: block;
+    width: clamp(28px, 4.8vh, 52px);
+    aspect-ratio: 1;
+    margin: 0 auto clamp(4px, .8vh, 8px);
+    background: url('assets/icons/trophy.png') center / contain no-repeat;
+    image-rendering: pixelated;
+    animation: lpTrophy 2s ease-in-out infinite
+}
+
+/* ---------- SCOREBOARD ---------- */
+#leaderboard #leaderboardTable {
+    grid-area: table;
+    min-height: 0;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border: 3px solid var(--lp-cyan);
+    border-radius: 0;
+    background: #0b0d24;
+    box-shadow: 0 0 16px rgba(50, 230, 255, .5), inset 0 0 26px rgba(0, 0, 0, .75)
+}
+
+#leaderboard .board-row {
+    display: grid;
+    grid-template-columns: clamp(54px, 6vw, 90px) minmax(0, 1fr) clamp(110px, 14vw, 200px);
+    align-items: center;
+    gap: 12px;
+    padding: clamp(8px, 1.4vh, 14px) clamp(14px, 2vw, 28px);
+    border: 0;
+    border-bottom: 2px solid rgba(50, 230, 255, .12);
+    color: var(--lp-cream);
+    transition: background .12s, box-shadow .12s
+}
+
+/* the contacts column is always "â€”" for now: hidden. Delete this rule to bring it back. */
+#leaderboard .board-row > :nth-child(4) { display: none }
+
+#leaderboard .board-row:not(.header):nth-child(even) { background: rgba(50, 230, 255, .05) }
+
+#leaderboard .board-row:not(.header):hover {
+    background: rgba(255, 214, 90, .1);
+    box-shadow: inset 4px 0 0 var(--lp-gold)
+}
+
+#leaderboard .board-row > span { margin: 0 }
+
+/* rank chip */
+#leaderboard .board-row:not(.header) > :nth-child(1) {
+    justify-self: start;
+    padding: 7px 9px;
+    border: 2px solid rgba(50, 230, 255, .55);
+    background: var(--lp-monitor);
+    color: var(--lp-cyan);
+    font: clamp(9px, .95vw, 14px)/1 var(--lp-arcade);
+    letter-spacing: .04em
+}
+
+#leaderboard .board-row:not(.header) > :nth-child(2) {
+    color: var(--lp-cream);
+    font: 500 clamp(15px, 1.45vw, 22px)/1.2 'Pixelify Sans', 'DM Sans', sans-serif;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+#leaderboard .board-row:not(.header) > :nth-child(3) {
+    justify-self: end;
+    color: var(--lp-gold);
+    font: clamp(24px, 2.5vw, 38px)/1 var(--lp-lcd);
+    letter-spacing: .05em;
+    text-shadow: 0 0 10px rgba(255, 214, 90, .55)
+}
+
+/* sticky red-underlined header like a scoreboard top strip */
+#leaderboard .board-row.header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-top: clamp(10px, 1.6vh, 16px);
+    padding-bottom: clamp(10px, 1.6vh, 16px);
+    border-bottom: 3px solid var(--lp-red);
+    background: #150f33;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, .5)
+}
+
+#leaderboard .board-row.header > span {
+    color: var(--lp-cyan);
+    font: clamp(7px, .75vw, 10px)/1.3 var(--lp-arcade);
+    letter-spacing: .08em
+}
+
+#leaderboard .board-row.header > :nth-child(3) { justify-self: end }
+
+/* pixel scrollbar */
+#leaderboard #leaderboardTable::-webkit-scrollbar { width: 12px }
+#leaderboard #leaderboardTable::-webkit-scrollbar-track { background: #06151d }
+#leaderboard #leaderboardTable::-webkit-scrollbar-thumb {
+    background: var(--lp-cyan);
+    border: 2px solid #06151d
+}
+
+/* ---------- FOOTER ---------- */
+#leaderboard .board-note {
+    grid-area: note;
+    align-self: center;
+    max-width: none;
+    margin: 0;
+    color: #c9c6f0;
+    font: 500 clamp(12px, 1vw, 15px)/1.4 'Pixelify Sans', 'DM Sans', sans-serif
+}
+
+#leaderboard .board-note span { color: var(--lp-gold); margin-right: 6px }
+
+#leaderboard .competition-controls {
+    grid-area: ctrl;
+    align-self: center;
+    display: flex;
+    gap: 10px;
+    margin: 0
+}
+
+/* ---------- BUTTONS (same frame technique as the other screens) ---------- */
+#leaderboard .ghost-button,
+#leaderboard #closeCompetitionBtn {
+    all: unset;
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .8em;
+    min-height: 44px;
+    padding: 0 clamp(14px, 1.4vw, 22px);
+    cursor: pointer;
+    color: var(--lp-cream);
+    font: clamp(8px, .85vw, 12px)/1 var(--lp-arcade);
+    letter-spacing: .04em;
+    filter: drop-shadow(0 0 7px var(--bc));
+    transition: transform .12s;
+    --bw: 2px;
+    --cut: 10px;
+    --cut-in: calc(var(--cut) - var(--bw) * .586)
+}
+
+#leaderboard .ghost-button { --bc: var(--lp-cyan); --fill: #0b0d24 }
+#leaderboard #closeCompetitionBtn { --bc: var(--lp-red); --fill: #1a0a1c }
+
+#leaderboard .ghost-button::before,
+#leaderboard .ghost-button::after,
+#leaderboard #closeCompetitionBtn::before,
+#leaderboard #closeCompetitionBtn::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none
+}
+
+#leaderboard .ghost-button::before,
+#leaderboard #closeCompetitionBtn::before {
+    inset: 0;
+    background: var(--bc);
+    clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut))
+}
+
+#leaderboard .ghost-button::after,
+#leaderboard #closeCompetitionBtn::after {
+    inset: var(--bw);
+    background: var(--fill);
+    clip-path: polygon(var(--cut-in) 0, calc(100% - var(--cut-in)) 0, 100% var(--cut-in), 100% calc(100% - var(--cut-in)), calc(100% - var(--cut-in)) 100%, var(--cut-in) 100%, 0 calc(100% - var(--cut-in)), 0 var(--cut-in))
+}
+
+#leaderboard .ghost-button:hover,
+#leaderboard #closeCompetitionBtn:hover { transform: translateY(-2px) scale(1.03) }
+
+#leaderboard .ghost-button:active,
+#leaderboard #closeCompetitionBtn:active { transform: translateY(2px) scale(.98) }
+
+#leaderboard .ghost-button:focus-visible,
+#leaderboard #closeCompetitionBtn:focus-visible {
+    outline: 3px dashed var(--lp-cream);
+    outline-offset: 4px
+}
+
+/* ---------- MOTION ---------- */
+@keyframes lpRise {
+    from { opacity: 0; transform: translateY(70px) }
+    to { opacity: 1; transform: none }
+}
+
+@keyframes lpTrophy {
+    0%, 100% { transform: translateY(0) }
+    50% { transform: translateY(-5px) }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #leaderboard .podium-place,
+    #leaderboard .podium-place.place-1 strong::before { animation: none }
+}
+
+/* ---------- small / short screens: scroll the page instead ---------- */
+@media (max-width: 900px), (max-height: 640px) {
+    #leaderboard.screen.active-screen {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+        grid-template-areas: "head" "pod" "table" "note" "ctrl"
+    }
+
+    #leaderboard #leaderboardTable { overflow: visible }
+    #leaderboard #podium { height: 220px }
+    #leaderboard .podium-place { width: 31% }
+    #leaderboard .board-header { flex-direction: column; align-items: stretch }
+}

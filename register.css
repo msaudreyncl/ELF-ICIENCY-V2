@@ -1,0 +1,236 @@
+/* Player registration: same arcade cabinet shell as the landing page. */
+#register.screen.active-screen {
+    all: unset;
+    display: grid;
+    place-items: center;
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    padding: clamp(64px, 10vh, 110px) 4vw clamp(110px, 22vh, 260px);
+    color: var(--lp-cream);
+    image-rendering: pixelated;
+    background: linear-gradient(rgba(143, 140, 255, .06) 1px, transparent 1px) 0 0/40px 40px, linear-gradient(90deg, rgba(143, 140, 255, .06) 1px, transparent 1px) 0 0/40px 40px, linear-gradient(180deg, #0b0d24, #150f33 55%, #21123d)
+}
+
+#register.screen.active-screen:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px)
+}
+
+#register.screen.active-screen:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 0, 0, .55))
+}
+
+#register .center-card {
+    position: relative;
+    z-index: 3;
+    isolation: isolate;
+    box-sizing: border-box;
+    width: min(92vw, 740px);
+    max-width: none;
+    margin: 0;
+    padding: clamp(26px, 4.5vh, 52px) clamp(22px, 4vw, 56px);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--lp-cream);
+    text-align: left;
+    filter: drop-shadow(0 0 16px rgba(50, 230, 255, .45));
+    --bc: var(--lp-cyan);
+    --fill: rgba(11, 13, 36, .94);
+    --cut: 18px;
+    --bw: 3px;
+    --cut-in: calc(var(--cut) - var(--bw)*.586)
+}
+
+#register .center-card:before,
+#register .center-card:after,
+#register .ghost-button:before,
+#register .ghost-button:after,
+#register .primary-button:before,
+#register .primary-button:after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none
+}
+
+#register .center-card:before,
+#register .ghost-button:before,
+#register .primary-button:before {
+    inset: 0;
+    background: var(--bc);
+    clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut))
+}
+
+#register .center-card:after,
+#register .ghost-button:after,
+#register .primary-button:after {
+    inset: var(--bw);
+    background: var(--fill);
+    clip-path: polygon(var(--cut-in) 0, calc(100% - var(--cut-in)) 0, 100% var(--cut-in), 100% calc(100% - var(--cut-in)), calc(100% - var(--cut-in)) 100%, var(--cut-in) 100%, 0 calc(100% - var(--cut-in)), 0 var(--cut-in))
+}
+
+#register .section-kicker {
+    display: flex;
+    align-items: center;
+    gap: .9em;
+    margin: 0 0 clamp(14px, 2.4vh, 24px);
+    color: var(--lp-green);
+    font: clamp(8px, .85vw, 12px)/1.4 var(--lp-arcade);
+    letter-spacing: .06em
+}
+
+#register .section-kicker:before {
+    content: "";
+    flex: none;
+    width: .9em;
+    height: .9em;
+    background: var(--lp-green);
+    box-shadow: 0 0 8px var(--lp-green);
+    animation: lpBlink 1.6s ease-in-out infinite
+}
+
+#register h2 {
+    margin: 0 0 clamp(14px, 2.4vh, 24px);
+    color: var(--lp-cream);
+    font: clamp(18px, min(2.6vw, 4.6vh), 36px)/1.45 var(--lp-arcade);
+    text-shadow: 3px 3px 0 var(--lp-red), 5px 5px 0 rgba(255, 61, 87, .25)
+}
+
+#register .muted {
+    margin: 0 0 clamp(18px, 3vh, 30px);
+    color: #c9c6f0;
+    font: 500 clamp(14px, 1.25vw, 18px)/1.6 'Pixelify Sans', 'DM Sans', sans-serif
+}
+
+#register .input-label {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--lp-cyan);
+    font: clamp(8px, .8vw, 11px)/1.4 var(--lp-arcade);
+    letter-spacing: .08em
+}
+
+#register #playerName {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 12px 18px;
+    border: 2px solid var(--lp-cyan);
+    border-radius: 0;
+    outline: 0;
+    background: var(--lp-monitor);
+    color: var(--lp-gold);
+    caret-color: var(--lp-green);
+    font: clamp(24px, 2.6vw, 34px)/1.2 var(--lp-lcd);
+    letter-spacing: .06em;
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, .75), 0 0 10px rgba(50, 230, 255, .35);
+    transition: border-color .12s, box-shadow .12s
+}
+
+#register #playerName::placeholder {
+    color: rgba(255, 240, 194, .32)
+}
+
+#register #playerName:focus {
+    border-color: var(--lp-gold);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, .75), 0 0 14px rgba(255, 214, 90, .55)
+}
+
+#register .form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: clamp(20px, 3.4vh, 34px)
+}
+
+#register .ghost-button,
+#register .primary-button {
+    all: unset;
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .9em;
+    min-height: 48px;
+    padding: 14px clamp(18px, 2vw, 30px);
+    cursor: pointer;
+    font: clamp(10px, 1vw, 15px)/1 var(--lp-arcade);
+    letter-spacing: .02em;
+    transition: transform .12s, filter .12s;
+    --cut-in: calc(var(--cut) - var(--bw)*.586)
+}
+
+#register .ghost-button {
+    color: var(--lp-cream);
+    filter: drop-shadow(0 0 7px rgba(50, 230, 255, .6));
+    --bc: var(--lp-cyan);
+    --fill: #0b0d24;
+    --cut: 10px;
+    --bw: 2px
+}
+
+#register .primary-button {
+    color: var(--lp-gold);
+    text-shadow: 2px 2px 0 var(--lp-red);
+    filter: drop-shadow(0 0 9px rgba(255, 61, 87, .75));
+    --bc: linear-gradient(135deg, #ff3d57, #ff9f43 50%, #ff3d57);
+    --fill: #1b0f35;
+    --cut: 12px;
+    --bw: 3px
+}
+
+#register .primary-button span {
+    color: var(--lp-gold);
+    font-size: 1.2em
+}
+
+#register .ghost-button:hover,
+#register .primary-button:hover {
+    transform: translateY(-2px) scale(1.03)
+}
+
+#register .ghost-button:active,
+#register .primary-button:active {
+    transform: translateY(2px) scale(.99)
+}
+
+#register .ghost-button:focus-visible,
+#register .primary-button:focus-visible {
+    outline: 3px dashed var(--lp-cream);
+    outline-offset: 5px
+}
+
+@media(max-width:900px), (max-height:600px) {
+    #register.screen.active-screen {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible
+    }
+}
+
+@media(max-width:600px) {
+    #register .form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch
+    }
+}
