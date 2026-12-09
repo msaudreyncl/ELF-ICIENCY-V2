@@ -93,6 +93,20 @@ try {
         json_response(false, null, 'Player was not found.', 404);
     }
 
+    $void = $db->prepare('SELECT 1 FROM hardware_attempt_voids WHERE attempt_code = ?');
+    $void->execute([$code]);
+    if ($void->fetchColumn()) {
+        $db->rollBack();
+        json_response(false, null, 'This execution was technically voided.', 409);
+    }
+    $replacement = $db->prepare('SELECT player_id, attempt_number FROM hardware_attempt_voids WHERE replacement_code = ?');
+    $replacement->execute([$code]);
+    $authorization = $replacement->fetch();
+    if ($authorization && ((int)$authorization['player_id'] !== $player || (int)$authorization['attempt_number'] !== $attempt)) {
+        $db->rollBack();
+        json_response(false, null, 'This replacement belongs to a different official attempt.', 409);
+    }
+
     $lookup = $db->prepare('SELECT g.player_id, g.attempt_number, g.outcome, g.actual_ms, g.contact_count,
         g.penalty_ms, g.adjusted_ms, h.penalties, h.contact_duration_ms
         FROM hardware_results h JOIN game_sessions g ON g.id = h.game_session_id WHERE h.attempt_code = ?');

@@ -17,17 +17,20 @@
   const BAUD_RATE = 115200;
   const ACK_TIMEOUT_MS = 2000;
   const STALE_AFTER_MS = 3000;
+  const CLEANUP_TIMEOUT_MS = 1500;
+  const OPEN_TIMEOUT_MS = 4000;
   const MAX_BUFFER = 8192;
   const MAX_COMMAND_LENGTH = 250; // firmware line buffer is 256 bytes
   const UINT32_MAX = 0xffffffff;
 
-  const NOT_READY_STATES = ['DISCONNECTED', 'CONNECTING', 'BOOT'];
+  const DEVICE_STATES = ['STANDBY', 'PREPARED', 'COUNTDOWN', 'PLAYING', 'FINISHED', 'TIMEOUT', 'ABORTED', 'RESULTS'];
   const ACTIVE_STATES = ['COUNTDOWN', 'PLAYING'];
   const RESULT_EVENTS = ['GAME_FINISHED', 'GAME_TIMEOUT', 'GAME_ABORTED'];
   const LIVE_EVENTS = ['GAME_UPDATE', 'CONTACT_DETECTED', 'CONTACT_RELEASED', 'PENALTY_ADDED'];
 
   const REASON_TEXT = {
     NOT_CONNECTED: 'The game hardware is not connected.',
+    NOT_READY: 'Wait for the ESP32 status check before sending game commands.',
     TIMEOUT: 'The game hardware did not respond.',
     DISCONNECTED: 'The game hardware was disconnected.',
     WRITE_FAILED: 'Could not send the command to the game hardware.',
@@ -84,21 +87,43 @@
       this.resultsSaved = new Set();
 
       this._closing = false;
+      this._cleanup = null;
       this._watchdog = null;
       this._readLoopDone = null;
       this._opening = false;
+      this._openTask = null;
+      this._nativeOpens = new WeakSet();
+      this._linkGeneration = 0;
       this._preferredPort = null;
+      this._arrivedPort = null;
+      this._choosingPort = false;
       this._synchronized = false;
       this._statusProbe = null;
+      this._lastVerifiedBoot = null;
+      this.debug = false;
 
       if (ElfSerial.isSupported()) {
         navigator.serial.addEventListener('disconnect', (event) => {
-          if (this.port && event.target === this.port) this._handleLoss('UNPLUGGED');
+          const port = event.port ?? event.target;
+          this.trace('USB disconnect', { selected: port === this.port });
+          if (this._arrivedPort === port) this._arrivedPort = null;
+          if (this.port && port === this.port) this._handleLoss('UNPLUGGED');
         });
-        navigator.serial.addEventListener('connect', () => {
-          if (!this.port && !this._closing) this.autoConnect().catch(() => {});
+        navigator.serial.addEventListener('connect', (event) => {
+          const port = event.port ?? event.target;
+          if (typeof port?.open === 'function') this._arrivedPort = port;
+          this.trace('USB connect', { selected: port === this._preferredPort, closing: this._closing });
+          if (this.port && this.stale && (port === this.port || this.port.connected === false)) {
+            this._handleLoss('UNPLUGGED');
+          } else if (!this.port && !this._closing) {
+            this.autoConnect().catch(() => {});
+          }
         });
       }
+    }
+
+    trace(event, fields) {
+      if (this.debug) console.debug('[ELF Serial]', event, fields);
     }
 
     static isSupported() {
@@ -157,16 +182,31 @@
 
     /** Reconnect to a port the user already granted, without a prompt. */
     async autoConnect() {
-      if (!ElfSerial.isSupported() || this.port || this._closing || this._opening) return false;
+      if (!ElfSerial.isSupported() || this.port || this._closing || this._opening || this._choosingPort) return false;
       const ports = await navigator.serial.getPorts();
-      const port = this._preferredPort
-        ? ports.find(candidate => candidate === this._preferredPort)
-        : ports.length === 1 ? ports[0] : null;
-      if (!port || this.port || this._closing || this._opening) return false;
+      const connected = ports.filter(port => port.connected !== false);
+      let port = connected.find(candidate => candidate === this._preferredPort);
+      if (!port && this._preferredPort && connected.includes(this._arrivedPort)) {
+        const { usbVendorId, usbProductId } = this._preferredPort.getInfo();
+        if (usbVendorId !== undefined && usbProductId !== undefined) {
+          const matches = ports.filter(candidate => {
+            const info = candidate.getInfo();
+            return info.usbVendorId === usbVendorId && info.usbProductId === usbProductId;
+          });
+          if (matches.length === 1 && matches[0] === this._arrivedPort) [port] = matches;
+        }
+      }
+      if (!port && !this._preferredPort && connected.length === 1) [port] = connected;
+      this.trace('Authorized ports', {
+        count: ports.length, connected: connected.length, preferred: Boolean(this._preferredPort),
+        arrived: Boolean(this._arrivedPort), selected: Boolean(port),
+      });
+      if (!port || this.port || this._closing || this._opening || this._choosingPort) return false;
       try {
         await this._open(port);
         return true;
       } catch (err) {
+        this.trace('Automatic open failed', { error: err.message });
         this.emit('error', { message: err.message, error: err });
         return false;
       }
@@ -177,22 +217,38 @@
       if (!ElfSerial.isSupported()) {
         throw new Error('This browser cannot use USB serial. Open the site in Chrome or Edge.');
       }
-      const port = await navigator.serial.requestPort();
-      await this._open(port);
+      if (this._choosingPort) return;
+      this._choosingPort = true;
+      try {
+        const port = await navigator.serial.requestPort();
+        this.trace('Manual port selected', port.getInfo());
+        if (this._openTask) await this._openTask.catch(() => {});
+        if (this._cleanup) await this._cleanup;
+        if (this.port === port && this.isOperational) return;
+        await this._open(port);
+      } finally {
+        this._choosingPort = false;
+      }
     }
 
     async disconnect() {
-      await this._handleLoss('USER');
+      await (this._cleanup ?? this._handleLoss('USER'));
     }
 
-    async _open(port) {
-      if (this._opening) throw new Error('A USB serial connection is already opening.');
+    _open(port) {
+      if (this._openTask) return this._openTask;
+      this._openTask = this._openPort(port).finally(() => { this._openTask = null; });
+      return this._openTask;
+    }
+
+    async _openPort(port) {
       this._opening = true;
       try {
         if (this._closing) throw new Error('The USB serial connection is still closing.');
         if (this.port) await this.disconnect();
         this._setState('CONNECTING');
-        await port.open({ baudRate: BAUD_RATE, bufferSize: 8192 });
+        this.trace('Opening port', { baudRate: BAUD_RATE, ...port.getInfo() });
+        await this._openNative(port);
 
         this.port = port;
         this.bootId = null;
@@ -204,24 +260,27 @@
         this._synchronized = false;
         this.lastRxAt = performance.now();
 
-        // Release DTR/RTS so the ESP32 auto-reset circuit lets the board run normally.
-        try {
-          await port.setSignals({ dataTerminalReady: false, requestToSend: false });
-        } catch (_) {
-          /* not supported on every adapter */
-        }
-
         if (this.port !== port || !port.readable || !port.writable) {
           throw new ElfSerialError('CONNECT', 'DISCONNECTED');
         }
         this.writer = port.writable.getWriter();
         this._preferredPort = port;
-        this._readLoopDone = this._readLoop(port);
+        this._arrivedPort = null;
+        const generation = ++this._linkGeneration;
+        this._readLoopDone = this._readLoop(port, generation).catch(error => {
+          this.trace('Serial reader failed', { error: error.message });
+          if (generation === this._linkGeneration) this._handleLoss('READ_ENDED');
+        });
         this._watchdog = setInterval(() => this._checkStale(), 500);
 
         this.emit('connected', { info: port.getInfo() });
+        this.trace('Streams opened', { reader: Boolean(this.reader), writer: Boolean(this.writer) });
+        // Signal changes are best-effort. A slow USB driver cannot block the handshake.
+        port.setSignals?.({ dataTerminalReady: false, requestToSend: false })
+          ?.catch(error => this.trace('Signal change failed', { error: error.message }));
         this._probeStatus();
       } catch (error) {
+        this.trace('Port open failed', { error: error.message });
         if (this.port === port) await this._handleLoss('OPEN_FAILED');
         else if (!this._closing && !this.port) this._setState('DISCONNECTED');
         throw error;
@@ -230,7 +289,31 @@
       }
     }
 
-    async _readLoop(port) {
+    async _openNative(port) {
+      if (this._nativeOpens.has(port)) throw new Error('Chrome is still opening this serial port. Try again after reconnecting USB.');
+      this._nativeOpens.add(port);
+      let abandoned = false;
+      let timer;
+      const operation = Promise.resolve().then(() => port.open({ baudRate: BAUD_RATE, bufferSize: 8192 }));
+      operation.then(() => {
+        if (abandoned) return this._waitForCleanup(Promise.resolve().then(() => port.close()), 'Late port close');
+      }, () => {}).finally(() => this._nativeOpens.delete(port));
+      try {
+        await Promise.race([
+          operation,
+          new Promise((_, reject) => {
+            timer = setTimeout(() => {
+              abandoned = true;
+              reject(new Error('Chrome did not finish opening the serial port. Reconnect USB and select the ESP32 again.'));
+            }, OPEN_TIMEOUT_MS);
+          }),
+        ]);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async _readLoop(port, generation) {
       let discardLine = false;
       let ended = false;
 
@@ -244,6 +327,7 @@
         try {
           for (;;) {
             const { value, done } = await reader.read();
+            if (this.reader !== reader || this.port !== port) break;
             if (done) {
               ended = true;
               break;
@@ -270,15 +354,22 @@
           discardLine = true;
           if (!this._closing) this.emit('error', { message: err.message, error: err });
         } finally {
-          reader.releaseLock();
+          if (this.reader === reader) {
+            this.reader = null;
+            reader.releaseLock();
+          }
         }
       }
 
-      if (!this._closing) this._handleLoss('READ_ENDED');
+      if (generation === this._linkGeneration && !this._closing) this._handleLoss('READ_ENDED');
     }
 
     _checkStale() {
       if (!this.port) return;
+      if (this.port.connected === false || !this.port.writable) {
+        this._handleLoss('UNPLUGGED');
+        return;
+      }
       const silentMs = performance.now() - this.lastRxAt;
       if (!this.stale && silentMs > STALE_AFTER_MS) {
         this.stale = true;
@@ -297,19 +388,26 @@
       if (this._statusProbe || !this.port || !this.writer) return;
       const probe = this.getStatus();
       this._statusProbe = probe;
-      probe.catch(() => {}).finally(() => {
+      probe.catch(error => this.trace('Status probe failed', { reason: error.reason })).finally(() => {
         if (this._statusProbe === probe) this._statusProbe = null;
       });
     }
 
     async _handleLoss(reason) {
-      if (!this.port) return;
+      if (!this.port) return this._cleanup;
 
       const port = this.port;
+      const reader = this.reader;
+      const writer = this.writer;
+      const readLoop = this._readLoopDone;
       const wasActive = ACTIVE_STATES.includes(this.state);
       const attempt = this.currentAttempt;
 
       this.port = null;
+      this._linkGeneration++;
+      this.reader = null;
+      this.writer = null;
+      this._readLoopDone = null;
       this._closing = true;
       clearInterval(this._watchdog);
       this._watchdog = null;
@@ -321,30 +419,53 @@
         p.reject(new ElfSerialError(p.cmd, 'DISCONNECTED'));
       }
       this.pending.clear();
-
-      try {
-        if (this.reader) await this.reader.cancel();
-      } catch (_) { /* ignore */ }
-      try {
-        if (this._readLoopDone) await this._readLoopDone;
-      } catch (_) { /* ignore */ }
-      try {
-        if (this.writer) this.writer.releaseLock();
-      } catch (_) { /* ignore */ }
-      try {
-        await port.close();
-      } catch (_) { /* already closed or unplugged */ }
-
-      this.reader = null;
-      this.writer = null;
-      this._readLoopDone = null;
-      this._closing = false;
-      this.stale = false;
-
       this.lastLive = null;
+      this._cleanup = this._closePort(port, reader, writer, readLoop);
       this._setState('DISCONNECTED');
       this.emit('disconnected', { reason, wasActive, attempt });
-      if (reason === 'UNPLUGGED') this.autoConnect().catch(() => {});
+
+      try {
+        await this._cleanup;
+      } finally {
+        this._cleanup = null;
+        this._closing = false;
+        this.stale = false;
+      }
+
+      if (reason === 'UNPLUGGED' || reason === 'READ_ENDED') this.autoConnect().catch(() => {});
+    }
+
+    async _closePort(port, reader, writer, readLoop) {
+      const pending = [readLoop];
+      for (const [stream, method] of [[reader, 'cancel'], [writer, 'abort']]) {
+        if (!stream) continue;
+        try {
+          pending.push(stream[method]());
+        } catch (error) {
+          this.trace('Stream shutdown failed', { method, error: error.message });
+        }
+        try {
+          stream.releaseLock();
+        } catch (error) {
+          this.trace('Stream unlock failed', { method, error: error.message });
+        }
+      }
+      this.trace('Stream locks released', { reader: Boolean(reader), writer: Boolean(writer) });
+      await this._waitForCleanup(Promise.allSettled(pending), 'Streams settled');
+      await this._waitForCleanup(Promise.resolve().then(() => port.close()), 'Port close');
+    }
+
+    async _waitForCleanup(operation, label) {
+      let timer;
+      try {
+        const outcome = await Promise.race([
+          operation.then(() => 'complete', error => error.message),
+          new Promise(resolve => { timer = setTimeout(() => resolve('timed out'), CLEANUP_TIMEOUT_MS); }),
+        ]);
+        this.trace(label, { outcome });
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     // ------------------------------------------------------------------
@@ -396,11 +517,15 @@
       if (this.lastSequence !== null && (!advance || advance >= 0x80000000)) return;
       this.lastSequence = msg.seq;
       this.lastRxAt = performance.now();
-      const synchronized = statusReply && typeof msg.state === 'string' && !NOT_READY_STATES.includes(msg.state);
+      const synchronized = statusReply && DEVICE_STATES.includes(msg.state);
       const recovered = this.stale && synchronized;
+      if (statusReply) this.trace('Protocol 2 status reply', {
+        state: msg.state, bootId: msg.boot_id, previousBootId: this._lastVerifiedBoot, attempt: msg.attempt,
+      });
       if (synchronized) {
         this._synchronized = true;
         this.stale = false;
+        this._lastVerifiedBoot = msg.boot_id;
       }
 
       if (msg.type === 'ACK' || msg.type === 'NACK') this._settle(msg);
@@ -432,10 +557,11 @@
       const wasReady = this.ready;
 
       this.state = next;
-      this.ready = !!this.port && this._synchronized && !NOT_READY_STATES.includes(next);
+      this.ready = !!this.port && this._synchronized && DEVICE_STATES.includes(next);
       if (next === 'STANDBY' || next === 'DISCONNECTED') this.currentAttempt = null;
 
       if (next !== prev) this.emit('state', { state: next, prev });
+      if (this.ready !== wasReady) this.trace('Readiness changed', { ready: this.ready, state: next });
       if (this.ready && !wasReady) this.emit('ready', { state: next, firmware: this.firmware });
     }
 
@@ -503,9 +629,12 @@
 
     /** Send a command and resolve with its ACK, or reject with an ElfSerialError. */
     send(cmd, fields = {}, timeoutMs = ACK_TIMEOUT_MS) {
+      const probe = cmd === 'PING' || cmd === 'GET_STATUS';
       if (!this.port || !this.writer) {
+        if (probe) this.trace('Probe blocked before open', { cmd, opening: this._opening, closing: this._closing });
         return Promise.reject(new ElfSerialError(cmd, 'NOT_CONNECTED'));
       }
+      if (!probe && !this.isOperational) return Promise.reject(new ElfSerialError(cmd, 'NOT_READY'));
 
       const id = this.nextId;
       this.nextId = this.nextId >= 1e9 ? 1 : this.nextId + 1;
@@ -524,6 +653,7 @@
 
         this.pending.set(id, { cmd, resolve, reject, timer });
 
+        if (probe) this.trace('Sending probe', { cmd, id });
         this.writer.write(bytes).catch((err) => {
           clearTimeout(timer);
           this.pending.delete(id);

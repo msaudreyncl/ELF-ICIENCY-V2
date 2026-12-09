@@ -18,7 +18,7 @@ declare(strict_types=1);
   <link rel="stylesheet" href="landing.css">
   <link rel="stylesheet" href="register.css">
   <link rel="stylesheet" href="ready.css">
-  <link rel="stylesheet" href="play.css">
+  <link rel="stylesheet" href="play.css?v=<?= filemtime(__DIR__ . '/play.css') ?>">
   <link rel="stylesheet" href="results.css">
   <link rel="stylesheet" href="details.css">
   <link rel="stylesheet" href="leaderboard.css">
@@ -110,11 +110,14 @@ declare(strict_types=1);
     <section id="countdown" class="screen">
       <div class="countdown-content"><span class="section-kicker">ATTEMPT <span id="countdownAttempt">1</span> / GET
           SET, <span id="countdownName">ELF</span></span>
+        <p id="countdownHardwareStatus" class="muted" role="status" hidden></p>
+        <div class="countdown-recovery-actions">
+          <button class="text-button" id="countdownReconnectBtn" hidden>RECONNECT ESP32</button>
+          <button class="text-button" id="countdownRecoverBtn" hidden>RECOVER ATTEMPT</button>
+        </div>
         <div class="countdown-number" id="countdownNumber">3</div>
         <p class="countdown-caption" id="countdownCaption">Keep the ring steady...</p>
-        <p id="countdownHardwareStatus" class="muted" role="status" hidden></p>
-        <button class="text-button" id="countdownReconnectBtn" hidden>RECONNECT ESP32</button>
-        <button class="text-button" id="cancelCountdownBtn" hidden>CANCEL COUNTDOWN</button>
+        <button class="text-button" id="cancelCountdownBtn" hidden>CANCEL PRE-GO ATTEMPT</button>
       </div>
     </section>
 
@@ -280,9 +283,9 @@ declare(strict_types=1);
   })();
   </script>
   <script src="dialog.js"></script>
-  <script src="elf-serial.js"></script>
-  <script src="app.js"></script>
-  <script src="hardware-game.js"></script>
+  <script src="elf-serial.js?v=<?= filemtime(__DIR__ . '/elf-serial.js') ?>"></script>
+  <script src="app.js?v=<?= filemtime(__DIR__ . '/app.js') ?>"></script>
+  <script src="hardware-game.js?v=<?= filemtime(__DIR__ . '/hardware-game.js') ?>"></script>
   <script>
     document.getElementById('soundToggle').onclick=()=>{state.sound=!state.sound;document.getElementById('soundToggle').classList.toggle('is-off',!state.sound);if(state.sound){resumeAudio();if(state.running)startMusic();sfx('click')}else stopMusic()};
   </script>

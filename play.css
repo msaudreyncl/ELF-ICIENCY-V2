@@ -114,6 +114,50 @@ body:has(#active.active-screen) .snow {
     text-shadow: 0 0 10px rgba(50, 230, 255, .6)
 }
 
+#countdown.active-screen.is-recovering {
+    overflow: auto;
+    place-items: start center;
+}
+
+#countdown .countdown-recovery-actions {
+    display: none;
+}
+
+#countdown .countdown-recovery-actions:has(button:not([hidden])) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+#countdown .countdown-recovery-actions button[hidden] {
+    display: none;
+}
+
+#countdown .countdown-recovery-actions button:not([hidden]) {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--lp-cyan);
+    color: var(--lp-cream);
+    background: var(--lp-monitor);
+    cursor: pointer;
+}
+
+#countdown .countdown-recovery-actions button:focus-visible {
+    outline: 2px solid var(--lp-gold);
+    outline-offset: 3px;
+}
+
+#countdown.is-recovering .countdown-number {
+    width: clamp(96px, 24vh, 220px);
+    font-size: clamp(40px, 10vh, 100px);
+    animation: none;
+}
+
+#countdown.is-recovering .section-kicker::before {
+    animation: none;
+}
+
 @keyframes lpCountPop {
     0% { transform: scale(1.22); opacity: .35 }
     22% { transform: scale(.96); opacity: 1 }
