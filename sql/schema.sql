@@ -119,3 +119,12 @@ INSERT INTO prize_inventory (prize_code,quantity_total,quantity_distributed,note
  ('PRIZE_ELIGIBLE',0,0,'Set quantity when physical prizes are received'),
  ('PARTICIPATION_PRIZE',0,0,'Set quantity when physical prizes are received'),
  ('GRAND_CHAMPION',1,0,'Separate Top 1 Overall prize');
+CREATE TABLE IF NOT EXISTS hardware_results (
+  attempt_code VARCHAR(39) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+  game_session_id BIGINT UNSIGNED NOT NULL UNIQUE,
+  penalties INT UNSIGNED NOT NULL,
+  contact_duration_ms INT UNSIGNED NOT NULL,
+  device_seq INT UNSIGNED NULL,
+  received_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_hardware_result_session FOREIGN KEY (game_session_id) REFERENCES game_sessions(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

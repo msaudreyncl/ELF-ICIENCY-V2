@@ -456,13 +456,7 @@
       const resultKey = `${msg.boot_id}:${attempt}`;
       if (this.resultsInFlight.has(resultKey)) return;
 
-      // Already saved: the ESP32 missed our acknowledgement, so just repeat it.
-      if (this.resultsSaved.has(resultKey)) {
-        this.ackResult(attempt).catch(() => {});
-        return;
-      }
-
-      if (!this.resultHandler) {
+      if (!this.resultsSaved.has(resultKey) && !this.resultHandler) {
         this.emit('result-error', {
           attempt,
           error: new Error('No result handler registered; call elfSerial.onResult().'),
@@ -486,9 +480,16 @@
 
       this.resultsInFlight.add(resultKey);
       try {
-        await this.resultHandler(result);
-        this.resultsSaved.add(resultKey);
-        if (this.bootId === msg.boot_id && this.port) await this.ackResult(attempt);
+        if (!this.resultsSaved.has(resultKey)) {
+          await this.resultHandler(result);
+          this.resultsSaved.add(resultKey);
+        }
+        if (this.bootId === msg.boot_id && this.port) {
+          const reply = await this.ackResult(attempt);
+          if (reply.boot_id === msg.boot_id) {
+            this.emit('result-acknowledged', { attempt, bootId: reply.boot_id });
+          }
+        }
       } catch (error) {
         this.emit('result-error', { attempt, error });
       } finally {

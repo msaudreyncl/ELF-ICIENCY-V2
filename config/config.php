@@ -8,6 +8,7 @@ const DB_PASS = '';
 const MAX_ATTEMPTS = 2;
 const TIME_LIMIT_MS = 90000;
 const CONTACT_PENALTY_MS = 5000;
+const CONTINUOUS_PENALTY_INTERVAL_MS = 2000;
 const COUNTDOWN_SECONDS = 3;
 
 function prize_qualification(int $adjustedMs, string $outcome): string {

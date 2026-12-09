@@ -16,20 +16,131 @@ function sfx(kind){const c=resumeAudio();if(!c)return;const t=c.currentTime;if(k
 function musicStep(){if(!audio.music||!state.running)return;const c=audio.ctx,elapsed=state.elapsed,bpm=elapsed<30000?114:elapsed<60000?128:elapsed<80000?142:158,beatMs=60000/bpm,beat=Math.floor(elapsed/beatMs);if(beat===audio.lastBeat)return;audio.lastBeat=beat;const t=c.currentTime,bar=beat%8,level=elapsed<30000?1:elapsed<60000?1.15:elapsed<80000?1.3:1.45,notes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23];tone(notes[bar]*2,.16,'triangle',.08*level,t,audio.music);tone(notes[bar],.22,'sawtooth',.055*level,t,audio.music);if(beat%2===0)noise(.07,.16*level,t,110);else noise(.045,.09*level,t,2400);if(beat%4===0)tone(1318,.2,'sine',.1*level,t,audio.music);if(elapsed>=60000&&beat%2===0)tone(196,.12,'square',.06*level,t,audio.music);if(elapsed>=80000)tone(1600,.06,'square',.1,t,audio.music)}
 function startMusic(){stopMusic();const c=resumeAudio();if(!c)return;audio.music=c.createGain();audio.music.gain.value=.42;audio.music.connect(audio.master);audio.lastBeat=-1;audio.musicTimer=setInterval(musicStep,70);musicStep()}
 function stopMusic(){if(audio.musicTimer){clearInterval(audio.musicTimer);audio.musicTimer=null}audio.music=null;audio.lastBeat=-1}
-function wireFeedback(){const board=document.querySelector('.game-board');if(!board)return;board.classList.remove('wire-hit');void board.offsetWidth;board.classList.add('wire-hit');const e=document.createElement('div');e.className='penalty-float';e.textContent='+5 SECONDS';board.append(e);setTimeout(()=>e.remove(),850)}
+function wireFeedback(message='+5 SECONDS'){const board=document.querySelector('.game-board');if(!board)return;board.classList.remove('wire-hit');void board.offsetWidth;board.classList.add('wire-hit');const e=document.createElement('div');e.className='penalty-float';e.textContent=message;board.append(e);setTimeout(()=>e.remove(),850)}
 function setLabels(){const n=state.player?.name?.toUpperCase()||'PLAYER',p=state.player?.number||'DSP-10000';$('attemptNumber').textContent=state.attempt;$('livesRemaining').textContent=`${Math.max(0,3-state.attempt)} ${state.attempt===1?'LIVES':'LIFE'} REMAINING`;$('activeAttempt').textContent=state.attempt;$('activePlayer').textContent=`${p} / ${n}`;$('countdownAttempt').textContent=state.attempt;$('countdownName').textContent=n;$('resultPlayer').textContent=n;$('finalPlayer').textContent=n;$('detailsNumber').textContent=p;$('detailsDisplayName').textContent=state.player?.name||'PLAYER'}
-function updateActive(){const adj=state.elapsed+state.contacts*PENALTY,left=Math.max(0,LIMIT-state.elapsed);$('timer').textContent=formatTime(state.elapsed);$('remainingTime').textContent=formatTime(left);$('contacts').textContent=state.contacts;$('penalty').textContent=`+${formatTime(state.contacts*PENALTY)}`;$('adjustedTime').textContent=formatTime(adj);$('timeBarFill').style.width=`${Math.min(100,state.elapsed/LIMIT*100)}%`;document.querySelector('.timer-panel')?.classList.toggle('urgent',left<=30000)}
-async function createPlayer(name){const r=await api('players.php',{method:'POST',body:JSON.stringify({display_name:name})}),d=r.ok&&r.data?r.data:{id:null,number:`DSP-${Math.floor(10000+Math.random()*90000)}`,display_name:name};return{...d,name:d.display_name,number:String(d.number||d.player_number)}}
-async function saveAttempt(outcome){const a={number:state.attempt,raw_ms:state.elapsed,contacts:state.contacts,penalty_ms:state.contacts*PENALTY,adjusted_ms:state.elapsed+state.contacts*PENALTY,outcome};state.attempts.push(a);await api('attempts.php',{method:'POST',body:JSON.stringify({player_id:state.player.id,attempt_number:state.attempt,outcome,actual_ms:state.elapsed,contact_count:state.contacts})});return a}
-function startRun(){state.elapsed=0;state.contacts=0;state.running=true;setLabels();showScreen('active');updateActive();startMusic();state.timer=setInterval(()=>{state.elapsed+=100;updateActive();if(state.elapsed>=LIMIT)finishRun(false,'TIMED_OUT')},100)}
-async function finishRun(done=true,forced){if(!state.running)return;clearInterval(state.timer);state.running=false;stopMusic();const outcome=forced||(done?'COMPLETED':'ABORTED');sfx(outcome==='COMPLETED'?'finish':outcome==='TIMED_OUT'?'timeout':'click');const a=await saveAttempt(outcome);if(state.attempt===1){$('resultRaw').textContent=formatTime(a.raw_ms);$('resultTime').textContent=done?formatTime(a.adjusted_ms):'—';$('resultContacts').textContent=a.contacts;$('resultPenalty').textContent=`+${formatTime(a.penalty_ms)}`;$('resultTier').textContent=done?'PRIZE ELIGIBLE':'PARTICIPATION PRIZE';$('attemptResultCopy').textContent='Your attempt was recorded. You still have one attempt remaining.';showScreen('attempt-results')}else showFinalResults()}
+function updateActive(){const penalty=state.hardwarePenalty ?? state.contacts*PENALTY,adj=state.hardwareAdjusted ?? state.elapsed+penalty,left=Math.max(0,LIMIT-state.elapsed);$('timer').textContent=formatTime(state.elapsed);$('remainingTime').textContent=formatTime(left);$('contacts').textContent=state.contacts;$('penalty').textContent=`+${formatTime(penalty)}`;$('penaltyRule').textContent=state.hardwareUnits==null?'added to final time':`${state.hardwareUnits} penalty unit${state.hardwareUnits===1?'':'s'}`;$('adjustedTime').textContent=formatTime(adj);$('timeBarFill').style.width=`${Math.min(100,state.elapsed/LIMIT*100)}%`;document.querySelector('.timer-panel')?.classList.toggle('urgent',left<=30000)}
+async function createPlayer(name) {
+  const response = await api('players.php', { method: 'POST', body: JSON.stringify({ display_name: name }) });
+  if (!response.ok || !response.data?.id) throw new Error(response.error === 'offline' ? 'Could not reach player registration. Try again.' : response.error || 'Could not register player.');
+  const player = response.data;
+  return { ...player, name: player.display_name, number: String(player.number || player.player_number) };
+}
+async function registerPlayer() {
+  const button = $('savePlayerBtn');
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    state.player = await createPlayer($('playerName').value.trim() || 'Holly Jolly');
+    state.attempt = 1;
+    state.attempts = [];
+    $('playerNumber').textContent = state.player.number;
+    $('playerGreeting').textContent = state.player.name;
+    setLabels();
+    showScreen('ready');
+  } catch (error) {
+    toast(error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+async function saveManualResult() {
+  const attempt = state.manualResult;
+  if (!attempt || $('retryManualSaveBtn').disabled) return;
+  const button = $('retryManualSaveBtn');
+  button.disabled = true;
+  const response = await api('attempts.php', {
+    method: 'POST',
+    body: JSON.stringify({ player_id: state.player.id, attempt_number: attempt.number, outcome: attempt.outcome,
+      actual_ms: attempt.raw_ms, contact_count: attempt.contacts }),
+  });
+  button.disabled = false;
+  button.hidden = response.ok;
+  if (!response.ok) {
+    toast(response.error === 'offline' ? 'Could not save the result. Retry when the database is online.' : response.error);
+    return;
+  }
+  state.attempts.push(attempt);
+  state.manualResult = null;
+  showAttemptResult(attempt);
+}
+$('retryManualSaveBtn').onclick = saveManualResult;
+function startRun() {
+  state.elapsed = state.contacts = 0;
+  state.manualStartedAt = performance.now();
+  state.running = true;
+  setLabels();
+  showScreen('active');
+  updateActive();
+  startMusic();
+  state.timer = setInterval(() => {
+    state.elapsed = Math.min(LIMIT, Math.round(performance.now() - state.manualStartedAt));
+    updateActive();
+    if (state.elapsed >= LIMIT) finishRun(false, 'TIMED_OUT');
+  }, 50);
+}
+async function finishRun(done = true, forced) {
+  if (!state.running) return;
+  state.elapsed = Math.min(LIMIT, Math.round(performance.now() - state.manualStartedAt));
+  clearInterval(state.timer);
+  state.running = false;
+  stopMusic();
+  const outcome = state.elapsed >= LIMIT ? 'TIMED_OUT' : forced || (done ? 'COMPLETED' : 'ABORTED');
+  sfx(outcome === 'COMPLETED' ? 'finish' : outcome === 'TIMED_OUT' ? 'timeout' : 'click');
+  state.manualResult = {
+    number: state.attempt, raw_ms: state.elapsed, contacts: state.contacts, outcome,
+    penalty_ms: state.contacts * PENALTY, adjusted_ms: state.elapsed + state.contacts * PENALTY,
+  };
+  updateActive();
+  await saveManualResult();
+}
+function showAttemptResult(attempt, pending = false, offerSummary = false) {
+  const first = Number(attempt.number) === 1;
+  for (const id of ['lifeCallout', 'nextAttemptBtn', 'skipAttemptBtn']) {
+    $(id).style.display = !pending && first ? '' : 'none';
+  }
+  $('continueSummaryBtn').style.display = !pending && !first && offerSummary ? '' : 'none';
+  if (!pending && !first && !offerSummary) return showFinalResults();
+  const completed = attempt.outcome === 'COMPLETED';
+  $('resultRaw').textContent = formatTime(attempt.raw_ms);
+  $('resultTime').textContent = completed ? formatTime(attempt.adjusted_ms) : '—';
+  $('resultContacts').textContent = attempt.contacts;
+  $('resultPenalty').textContent = `+${formatTime(attempt.penalty_ms)}`;
+  $('resultTier').textContent = pending ? 'SAVE PENDING' : completed ? 'PRIZE ELIGIBLE' : 'PARTICIPATION PRIZE';
+  $('attemptResultCopy').textContent = pending ? 'Saving the ESP32 result.' : first
+    ? 'Your attempt was recorded. You still have one attempt remaining.'
+    : 'Both attempts were recorded. Continue to your game summary.';
+  showScreen('attempt-results');
+}
 function showFinalResults(){const best=state.attempts.filter(a=>a.outcome==='COMPLETED').sort((a,b)=>a.adjusted_ms-b.adjusted_ms)[0];$('attemptSummary').innerHTML=state.attempts.map(a=>`<div class="attempt-summary-row"><div><span>ATTEMPT ${String(a.number).padStart(2,'0')}</span><strong>${a.outcome==='COMPLETED'?formatTime(a.adjusted_ms):a.outcome.replace('_',' ')}</strong></div><div><small>${a.contacts} contact${a.contacts===1?'':'s'}</small><b>${a.outcome==='COMPLETED'?'PRIZE ELIGIBLE':'PARTICIPATION PRIZE'}</b></div></div>`).join('');$('bestTime').textContent=best?formatTime(best.adjusted_ms):'—';$('bestPrize').textContent=best?'PRIZE ELIGIBLE':'PARTICIPATION PRIZE';showScreen('final-results')}
 function beginCountdown(){resumeAudio();sfx('ready');setLabels();showScreen('countdown');let n=3;$('countdownNumber').textContent=n;sfx('countdown');const id=setInterval(()=>{if(--n===0){clearInterval(id);$('countdownNumber').textContent='GO!';sfx('go');startRun()}else{$('countdownNumber').textContent=n;sfx('countdown')}},1000)}
-async function loadLeaderboard(){const r=await api('leaderboard.php'),rows=r.ok&&r.data?r.data:[];$('podium').innerHTML=rows.slice(0,3).map((p,i)=>`<div class="podium-place place-${i+1}"><strong>${esc(p.display_name)}</strong><small>${formatTime(p.best_ms)}</small><b>${String(i+1).padStart(2,'0')}</b></div>`).join('');$('leaderboardTable').innerHTML='<div class="board-row header"><span>RANK</span><span>PLAYER</span><span>BEST TIME</span><span>CONTACTS</span></div>'+rows.slice(3).map((p,i)=>`<div class="board-row"><span>${String(i+4).padStart(2,'0')}</span><span>${esc(p.player_number)} · ${esc(p.display_name)}</span><span>${formatTime(p.best_ms)}</span><span>—</span></div>`).join('')}
+async function loadLeaderboard(){const r=await api('leaderboard.php'),rows=r.ok&&r.data?r.data:[];$('podium').innerHTML=rows.slice(0,3).map((p,i)=>`<div class="podium-place place-${i+1}"><strong>${esc(p.display_name)}</strong><small>${formatTime(p.best_ms)}</small><b>${String(i+1).padStart(2,'0')}</b></div>`).join('');$('leaderboardTable').innerHTML='<div class="board-row header"><span>RANK</span><span>PLAYER</span><span>BEST TIME</span><span>CONTACTS</span></div>'+rows.slice(3).map((p,i)=>`<div class="board-row"><span>${String(i+4).padStart(2,'0')}</span><span>${esc(p.player_number)} · ${esc(p.display_name)}</span><span>${formatTime(p.best_ms)}</span><span>${esc(p.contact_count)}</span></div>`).join('')}
 function resultLabel(v){if(!v)return'—';const[o,ms,c]=String(v).split('|');return o==='COMPLETED'?`${formatTime(ms)} · ${c} contact${c==='1'?'':'s'}`:o.replace('_',' ')}
 function renderRecords(){const q=($('recordSearch')?.value||'').toLowerCase(),f=$('claimFilter')?.value||'ALL',rows=state.records.filter(p=>(!q||Object.values(p).join(' ').toLowerCase().includes(q))&&(f==='ALL'||(f==='CLAIMED'?Number(p.participation_claimed):!Number(p.participation_claimed))));$('adminTable').innerHTML='<div class="admin-row admin-head"><span>PLAYER NUMBER</span><span>FULL NAME</span><span>DISPLAY NAME</span><span>PROGRAM</span><span>YEAR / SECTION</span><span>GCASH NUMBER</span><span>GCASH ACCOUNT</span><span>ATTEMPTS USED</span><span>FIRST RESULT</span><span>SECOND RESULT</span><span>BEST ADJUSTED TIME</span><span>PRIZE LABEL</span><span>PRIZE CLAIMED</span><span>CLAIM DATE / TIME</span></div>'+rows.map(p=>`<div class="admin-row"><span>${esc(p.player_number)}</span><span>${esc(p.full_name)}</span><span>${esc(p.display_name)}</span><span>${esc(p.program)}</span><span>${esc(p.year_section)}</span><span>${esc(p.gcash_number)}</span><span>${esc(p.gcash_account_name)}</span><span>${p.attempts_used||0}/2</span><span>${esc(resultLabel(p.first_result))}</span><span>${esc(resultLabel(p.second_result))}</span><span>${formatTime(p.best_ms)}</span><span>${esc(p.prize_label)}</span><span><select class="claim-select" data-id="${p.id}" data-type="${p.claim_type}"><option value="0" ${!Number(p.participation_claimed)?'selected':''}>NO</option><option value="1" ${Number(p.participation_claimed)?'selected':''}>YES</option></select></span><span>${esc(p.claimed_at)}</span></div>`).join('')||'<div class="empty-state">No participant records found.</div>'}
 async function loadAdmin(){const r=await api('admin/records.php');state.records=r.ok&&r.data?r.data:[];renderRecords();const g=$('grandChampionPlayer');if(g)g.innerHTML='<option value="">SELECT TOP 1 PLAYER</option>'+state.records.map(p=>`<option value="${p.id}">${esc(p.player_number)} · ${esc(p.display_name)}</option>`).join('')}
 async function claim(id,type,claimed){if(!claimed&&!await arcadeConfirm({title:'UNDO CLAIM?',message:'This marks the prize as not claimed again.',okLabel:'UNDO',tone:'warn'}))return loadAdmin();const r=await api('prizes/claim.php',{method:'POST',body:JSON.stringify({player_id:id,prize_type:type,claimed})});if(!r.ok)toast(r.error||'Unable to save claim');await loadAdmin()}
-async function finalize(){if(!$('consent').checked)return toast('Please accept the privacy consent first');const b={id:state.player.id,full_name:$('fullName').value,program:$('program').value,year_section:$('yearSection').value,gcash_number:$('gcashNumber').value,gcash_account_name:$('gcashName').value,consent:true};const r=await api('players.php',{method:'PUT',body:JSON.stringify(b)});if(!r.ok&&r.error!=='offline')return toast(r.error);await loadLeaderboard();showScreen('leaderboard')}
-$('registerBtn').onclick=()=>showScreen('register');$('savePlayerBtn').onclick=async()=>{state.player=await createPlayer($('playerName').value.trim()||'Holly Jolly');state.attempt=1;state.attempts=[];$('playerNumber').textContent=state.player.number;$('playerGreeting').textContent=state.player.name;setLabels();showScreen('ready')};$('readyBtn').onclick=beginCountdown;$('contactBtn').onclick=()=>{state.contacts++;updateActive();toast('Contact recorded · +5 second penalty')};$('undoContactBtn').onclick=()=>{if(state.contacts){state.contacts--;updateActive()}};$('finishBtn').onclick=()=>finishRun(true);$('abortBtn').onclick=()=>finishRun(false);$('nextAttemptBtn').onclick=()=>{state.attempt=2;setLabels();showScreen('ready')};$('skipAttemptBtn').onclick=showFinalResults;$('saveDetailsBtn').onclick=()=>{showScreen('details')};$('finalizeBtn').onclick=finalize;$('leaderboardBtn').onclick=()=>{loadLeaderboard();showScreen('leaderboard')};$('facilitatorBtn').onclick=()=>{loadAdmin();showScreen('facilitator')};$('recordSearch').oninput=renderRecords;$('claimFilter').onchange=renderRecords;document.addEventListener('change',e=>{if(e.target.matches('.claim-select'))claim(e.target.dataset.id,e.target.dataset.type,e.target.value==='1')});document.querySelectorAll('.back-home').forEach(b=>b.onclick=()=>showScreen('home'));document.querySelectorAll('.admin-tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.admin-tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.admin-panel').forEach(x=>x.classList.add('hidden'));b.classList.add('active');$(b.dataset.panel).classList.remove('hidden')});loadLeaderboard();
-$('contactBtn').onclick=()=>{state.contacts++;updateActive();sfx('contact');wireFeedback();toast('Contact recorded · +5 second penalty')};$('soundToggle').onclick=()=>{state.sound=!state.sound;$('soundToggle').textContent=state.sound?'♬':'♩';if(state.sound){resumeAudio();if(state.running)startMusic();sfx('click')}else stopMusic()};$('finalizeBtn').addEventListener('click',()=>sfx('saved'));$('savePlayerBtn').addEventListener('click',()=>sfx('click'));$('readyBtn').addEventListener('click',()=>sfx('click'));$('finishBtn').addEventListener('click',()=>sfx('click'));$('nextAttemptBtn').addEventListener('click',()=>sfx('click'));$('skipAttemptBtn').addEventListener('click',()=>sfx('click'));$('leaderboardBtn').addEventListener('click',()=>sfx('click'));$('facilitatorBtn').addEventListener('click',()=>sfx('click'));
+async function finalize() {
+  if (!$('consent').checked) return toast('Please accept the privacy consent first');
+  const button = $('finalizeBtn');
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    const details = {
+      id: state.player.id, full_name: $('fullName').value, program: $('program').value,
+      year_section: $('yearSection').value, gcash_number: $('gcashNumber').value,
+      gcash_account_name: $('gcashName').value, consent: true,
+    };
+    const response = await api('players.php', { method: 'PUT', body: JSON.stringify(details) });
+    if (!response.ok || Number(response.data?.id) !== Number(details.id)) {
+      return toast(response.error === 'offline' ? 'Could not save player details. Try again.' : response.error || 'Could not save player details.');
+    }
+    sfx('saved');
+    await loadLeaderboard();
+    showScreen('leaderboard');
+    return true;
+  } finally {
+    button.disabled = false;
+  }
+}
+$('continueSummaryBtn').onclick = showFinalResults;
+$('registerBtn').onclick=()=>showScreen('register');$('savePlayerBtn').onclick=registerPlayer;$('readyBtn').onclick=beginCountdown;$('contactBtn').onclick=()=>{if(!state.running)return;state.contacts++;updateActive();toast('Contact recorded · +5 second penalty')};$('undoContactBtn').onclick=()=>{if(state.running&&state.contacts){state.contacts--;updateActive()}};$('finishBtn').onclick=()=>finishRun(true);$('abortBtn').onclick=()=>finishRun(false);$('nextAttemptBtn').onclick=()=>{state.attempt=2;setLabels();showScreen('ready')};$('skipAttemptBtn').onclick=showFinalResults;$('saveDetailsBtn').onclick=()=>{showScreen('details')};$('finalizeBtn').onclick=finalize;$('leaderboardBtn').onclick=()=>{loadLeaderboard();showScreen('leaderboard')};$('facilitatorBtn').onclick=()=>{loadAdmin();showScreen('facilitator')};$('recordSearch').oninput=renderRecords;$('claimFilter').onchange=renderRecords;document.addEventListener('change',e=>{if(e.target.matches('.claim-select'))claim(e.target.dataset.id,e.target.dataset.type,e.target.value==='1')});document.querySelectorAll('.back-home').forEach(b=>b.onclick=()=>showScreen('home'));document.querySelectorAll('.admin-tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.admin-tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.admin-panel').forEach(x=>x.classList.add('hidden'));b.classList.add('active');$(b.dataset.panel).classList.remove('hidden')});loadLeaderboard();
+$('contactBtn').onclick=()=>{if(!state.running)return;state.contacts++;updateActive();sfx('contact');wireFeedback();toast('Contact recorded · +5 second penalty')};$('soundToggle').onclick=()=>{state.sound=!state.sound;$('soundToggle').textContent=state.sound?'♬':'♩';if(state.sound){resumeAudio();if(state.running)startMusic();sfx('click')}else stopMusic()};$('savePlayerBtn').addEventListener('click',()=>sfx('click'));$('readyBtn').addEventListener('click',()=>sfx('click'));$('finishBtn').addEventListener('click',()=>sfx('click'));$('nextAttemptBtn').addEventListener('click',()=>sfx('click'));$('skipAttemptBtn').addEventListener('click',()=>sfx('click'));$('leaderboardBtn').addEventListener('click',()=>sfx('click'));$('facilitatorBtn').addEventListener('click',()=>sfx('click'));

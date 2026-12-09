@@ -95,10 +95,15 @@ declare(strict_types=1);
         <div class="attempt-label">ATTEMPT <strong id="attemptNumber">1</strong> OF 2 <span class="attempt-dot"></span>
           <span id="livesRemaining">2 LIVES REMAINING</span></div>
         <div class="ready-instruction"><span class="ready-light"></span>
-          <div><strong>RETURN THE RING TO START</strong><small>Hold the ring in the starting zone before pressing
-              ready</small></div>
-        </div><button class="primary-button wide" id="readyBtn">I'M READY <span>↗</span></button><button
-          class="text-button back-home">CANCEL</button>
+          <div><strong>RETURN THE RING TO START</strong><small id="startInstruction">Touch START and hold until GO.</small></div>
+        </div>
+        <label for="gameMode">Game mode</label>
+        <select id="gameMode"><option value="hardware">ESP32</option><option value="simulation">Manual</option></select>
+        <p class="muted" id="hardwareStatus" role="status"></p>
+        <button class="text-button" id="retryHardwareBtn" hidden>VOID AND RETRY ATTEMPT</button>
+        <button class="text-button" id="connectHardwareBtn">CONNECT ESP32</button>
+        <button class="primary-button wide" id="readyBtn">START</button>
+        <button class="text-button back-home" id="cancelReadyBtn">CANCEL</button>
       </div>
     </section>
 
@@ -106,7 +111,10 @@ declare(strict_types=1);
       <div class="countdown-content"><span class="section-kicker">ATTEMPT <span id="countdownAttempt">1</span> / GET
           SET, <span id="countdownName">ELF</span></span>
         <div class="countdown-number" id="countdownNumber">3</div>
-        <p class="countdown-caption">Keep the ring steady...</p>
+        <p class="countdown-caption" id="countdownCaption">Keep the ring steady...</p>
+        <p id="countdownHardwareStatus" class="muted" role="status" hidden></p>
+        <button class="text-button" id="countdownReconnectBtn" hidden>RECONNECT ESP32</button>
+        <button class="text-button" id="cancelCountdownBtn" hidden>CANCEL COUNTDOWN</button>
       </div>
     </section>
 
@@ -121,19 +129,21 @@ declare(strict_types=1);
         <div class="timer-panel"><span class="panel-label">TIME ELAPSED</span>
           <div class="timer" id="timer">00:00.0</div>
           <div class="time-bar"><span id="timeBarFill"></span></div>
-          <div class="timer-meta"><span>LIMIT <strong>01:30</strong></span><span>MODE <strong>SIMULATION</strong></span>
+          <div class="timer-meta"><span>LIMIT <strong>01:30</strong></span><span>MODE <strong id="activeMode">SIMULATION</strong></span>
           </div>
         </div>
         <div class="stats-grid">
-          <div class="stat-card"><span class="panel-label">CONTACTS</span><strong id="contacts">0</strong><small>−5 sec
-              each</small></div>
+          <div class="stat-card"><span class="panel-label">CONTACTS</span><strong id="contacts">0</strong><small id="contactRule">5 sec each</small></div>
           <div class="stat-card"><span class="panel-label">PENALTY</span><strong
-              id="penalty">+00:00.0</strong><small>added to final time</small></div>
+              id="penalty">+00:00.0</strong><small id="penaltyRule">added to final time</small></div>
           <div class="stat-card"><span class="panel-label">ADJUSTED TIME</span><strong
               id="adjustedTime">00:00.0</strong><small>official score</small></div>
           <div class="stat-card"><span class="panel-label">REMAINING</span><strong id="remainingTime">01:30.0</strong><small>time left</small></div>
         </div>
       </div>
+      <button class="text-button" id="retryManualSaveBtn" hidden>RETRY SAVING RESULT</button>
+      <p id="arenaHardwareStatus" class="muted" role="status" hidden></p>
+      <button class="text-button" id="reconnectHardwareBtn" hidden>RECONNECT ESP32</button>
       <div class="course-control">
         <div class="course-track">
           <div class="track-line"></div>
@@ -141,8 +151,7 @@ declare(strict_types=1);
           <div class="track-finish"></div>
           <div class="track-ring" id="trackRing"></div>
         </div>
-        <div class="course-copy"><strong>FACILITATOR CONTROLS</strong><span>Record only validated buzzer / LED
-            contacts</span></div>
+        <div class="course-copy"><strong>FACILITATOR CONTROLS</strong><span id="courseHint">Record only validated buzzer / LED contacts</span></div>
         <div class="control-buttons"><button id="contactBtn" class="control-button danger">TOUCH WIRE
             <span>⚡</span></button><button id="undoContactBtn" class="control-button undo">UNDO LAST
             <span>↶</span></button><button id="finishBtn" class="control-button success">CROSS FINISH
@@ -156,8 +165,9 @@ declare(strict_types=1);
               id="resultPlayer">PLAYER</span></span>
           <div class="result-medal">✦</div>
           <h2>Nice work,<br><em>speedy elf.</em></h2>
-          <p class="muted" id="attemptResultCopy">Your first attempt has been recorded. You still have one life
+          <p class="muted" id="attemptResultCopy" role="status">Your first attempt has been recorded. You still have one life
             remaining!</p>
+          <button class="text-button" id="resultReconnectBtn" hidden>RECONNECT ESP32</button>
         </div>
         <div class="result-card">
           <div class="result-time"><span>ADJUSTED TIME</span><strong id="resultTime">00:42.0</strong><b
@@ -170,6 +180,7 @@ declare(strict_types=1);
           <div class="life-callout" id="lifeCallout">♥ 1 LIFE REMAINING</div><button class="primary-button wide"
             id="nextAttemptBtn">PLAY SECOND ATTEMPT <span>↗</span></button><button class="text-button"
             id="skipAttemptBtn">SKIP SECOND ATTEMPT</button>
+          <button class="primary-button wide" id="continueSummaryBtn" style="display: none">CONTINUE <span>↗</span></button>
         </div>
       </div>
     </section>
@@ -269,7 +280,9 @@ declare(strict_types=1);
   })();
   </script>
   <script src="dialog.js"></script>
+  <script src="elf-serial.js"></script>
   <script src="app.js"></script>
+  <script src="hardware-game.js"></script>
   <script>
     document.getElementById('soundToggle').onclick=()=>{state.sound=!state.sound;document.getElementById('soundToggle').classList.toggle('is-off',!state.sound);if(state.sound){resumeAudio();if(state.running)startMusic();sfx('click')}else stopMusic()};
   </script>
